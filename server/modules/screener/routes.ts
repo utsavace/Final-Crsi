@@ -3,6 +3,7 @@
 // Darvas / Fibonacci / their helpers removed, Yahoo fetch goes through the shared cache in server/core.
 import express from 'express';
 import { cachedBars } from '../../core/barCache';
+import { yahooFetch, yahooFailHint } from '../../core/yahoo';
 import { toWeekly, nearTopLows, roundingBottomWeekly } from './scanners';
 
 export const router = express.Router();
@@ -365,7 +366,7 @@ async function fetchYahooChartRaw(symbol: string): Promise<Bar[] | null> {
 
   for (const url of urls) {
     try {
-      const res = await fetch(url, { headers });
+      const res = await yahooFetch(url, headers);   // ERP: retry/backoff + cookie/crumb
       if (!res.ok) continue;
       const json = await res.json();
       const result = json?.chart?.result?.[0];
@@ -505,7 +506,7 @@ router.get('/api/scan', async (req, res) => {
     await sleep(80);
   }
 
-  send('done', { total: stockList.length, failed });
+  send('done', { total: stockList.length, failed, reason: failed.length ? yahooFailHint() : null });
   res.end();
 });
 
@@ -563,7 +564,7 @@ router.get('/api/scan-rounding', async (req, res) => {
     await sleep(80);
   }
 
-  send('done', { total: stockList.length, failed });
+  send('done', { total: stockList.length, failed, reason: failed.length ? yahooFailHint() : null });
   res.end();
 });
 // === WEEKLY ROUNDING BOTTOM MODULE END [2026-11-18] ===
@@ -635,7 +636,7 @@ router.get('/api/scan-crsi-low', async (req, res) => {
     await sleep(80);
   }
 
-  send('done', { total: stockList.length, failed });
+  send('done', { total: stockList.length, failed, reason: failed.length ? yahooFailHint() : null });
   res.end();
 });
 // === MIN CRSI EVER MODULE END [2026-11-18] ===

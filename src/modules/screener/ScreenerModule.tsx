@@ -34,6 +34,7 @@ export default function ScreenerModule({ activeTab, onTabChange }: { activeTab: 
   const [isStrategyModalOpen, setIsStrategyModalOpen] = useState(false);
   const setActiveTab = onTabChange;
   const [failedBy, setFailedBy] = useState<Record<string, string[]>>({});
+  const [crsiReason, setCrsiReason] = useState<string | null>(null);
   const rounding = useSseScan<RoundingResult>('/api/scan-rounding', 500);
   const crsiLow  = useSseScan<CrsiLowResult>('/api/scan-crsi-low', 500);
   const [isSettingsModalOpen, setIsSettingsModalOpen] = useState(false);
@@ -94,6 +95,7 @@ export default function ScreenerModule({ activeTab, onTabChange }: { activeTab: 
           setAllResults(prev => [...prev, msg]);
         } else if (msg.type === 'done') {
           setFailedBy(p => ({ ...p, crsi: Array.isArray(msg.failed) ? msg.failed : [] }));
+          setCrsiReason(msg.reason ?? null);
           setIsScanning(false);
           es.close();
           eventSourceRef.current = null;
@@ -230,11 +232,13 @@ export default function ScreenerModule({ activeTab, onTabChange }: { activeTab: 
           const f = activeTab === 'rounding' ? rounding.failed : activeTab === 'crsilow' ? crsiLow.failed
             : (failedBy[activeTab] ?? []);
           const total = isNew ? cur.progress.total : progress.total;
+          const reason = isNew ? cur.reason : crsiReason;
           const scanning = isNew ? cur.isScanning : isScanning;
           if (scanning || f.length === 0) return null;
           return (
             <div style={{ margin: '8px 0', padding: '8px 12px', borderRadius: 8, fontSize: 12, background: 'rgba(245,158,11,0.1)', border: '1px solid rgba(245,158,11,0.35)', color: '#f59e0b' }}>
               ⚠ {total} me se {f.length} stocks ka data nahi aaya (Yahoo error / rate-limit / 220 se kam candles) — ye scan me count nahi hue: <span style={{ color: '#cbd5e1', fontFamily: 'JetBrains Mono, monospace' }}>{f.join(', ')}</span>
+              {reason && <div style={{ marginTop: 6, fontWeight: 600 }}>Wajah: {reason}</div>}
             </div>
           );
         })()}

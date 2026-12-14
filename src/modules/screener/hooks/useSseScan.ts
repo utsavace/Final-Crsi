@@ -9,6 +9,7 @@ export function useSseScan<T>(path: string, defaultTotal: number) {
   const [progress, setProgress] = useState<ScanProgress>({ scanned: 0, total: defaultTotal, currentSymbol: '' });
   const [lastRun, setLastRun]   = useState<string | undefined>(undefined);
   const [failed, setFailed] = useState<string[]>([]);
+  const [reason, setReason] = useState<string | null>(null);
   const esRef = useRef<EventSource | null>(null);
 
   const stop = () => {
@@ -37,6 +38,7 @@ export function useSseScan<T>(path: string, defaultTotal: number) {
           setResults(prev => [...prev, msg as T]);
         } else if (msg.type === 'done') {
           setFailed(Array.isArray(msg.failed) ? msg.failed : []);
+          setReason(msg.reason ?? null);
           setIsScanning(false);
           es.close();
           esRef.current = null;
@@ -55,5 +57,5 @@ export function useSseScan<T>(path: string, defaultTotal: number) {
     setLastRun(undefined);
   };
 
-  return { results, isScanning, progress, lastRun, failed, start, stop, clear };
+  return { results, isScanning, progress, lastRun, failed, reason, start, stop, clear };
 }

@@ -4,6 +4,7 @@ import express from 'express';
 import path from 'path';
 import { serverModules } from './server/modules';
 import { barCacheSize, clearBarCache } from './server/core/barCache';
+import { yahooStatus } from './server/core/yahoo';
 
 const app = express();
 const PORT = process.env.PORT ? Number(process.env.PORT) : 3000;
@@ -13,6 +14,7 @@ app.use(express.json({ limit: '5mb' }));
 app.get('/api/erp/health', (_req, res) => {
   res.json({ ok: true, modules: serverModules.map(m => m.id), barCache: barCacheSize() });
 });
+app.get('/api/erp/yahoo-status', (_req, res) => res.json(yahooStatus()));
 app.post('/api/erp/cache/clear', (_req, res) => { clearBarCache(); res.json({ ok: true }); });
 
 for (const m of serverModules) {
