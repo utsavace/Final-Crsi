@@ -4,3 +4,4 @@ dist/
 assets/downloads/*.csv
 assets/downloads/*.gz
 !assets/downloads/.gitkeep
+.cache/

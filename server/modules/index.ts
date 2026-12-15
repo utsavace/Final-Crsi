@@ -3,5 +3,6 @@
 import type { ServerModule } from '../core/types';
 import screener from './screener';
 import bulkdata from './bulkdata';
+import sentiment from './sentiment';
 
-export const serverModules: ServerModule[] = [screener, bulkdata];
+export const serverModules: ServerModule[] = [screener, bulkdata, sentiment];
