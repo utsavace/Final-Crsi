@@ -6,6 +6,11 @@ import { serverModules } from './server/modules';
 import { barCacheSize, clearBarCache } from './server/core/barCache';
 import { yahooStatus } from './server/core/yahoo';
 
+// Keep the ERP alive if one module has an unhandled async error (Node would otherwise exit,
+// and the browser would then get an empty reply for every module).
+process.on('unhandledRejection', (err) => console.error('[ERP] unhandledRejection:', err));
+process.on('uncaughtException', (err) => console.error('[ERP] uncaughtException:', err));
+
 const app = express();
 const PORT = process.env.PORT ? Number(process.env.PORT) : 3000;
 app.use(express.json({ limit: '5mb' }));

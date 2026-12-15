@@ -122,6 +122,15 @@ async function fetchAsBlobDownload(
   triggerBlobDownload(new Blob(chunks, { type }), filename);
 }
 
+// ERP: safe JSON reader — an empty / HTML reply (server restarting, out of memory, proxy timeout)
+// now shows a clear message instead of "Unexpected end of JSON input".
+async function readJson(res: Response): Promise<any> {
+  const text = await res.text();
+  if (!text.trim()) throw new Error(`Server ne khaali jawab diya (HTTP ${res.status}). Server restart / crash ho raha hai ya timeout hua — Render logs dekho.`);
+  try { return JSON.parse(text); }
+  catch { throw new Error(`Server ne JSON ki jagah kuch aur bheja (HTTP ${res.status}): ${text.slice(0, 120)}`); }
+}
+
 export default function App() {
   // --- STATE ---
   // Global Market Exporter
@@ -173,7 +182,7 @@ export default function App() {
       try {
         setLoadingAssets(true);
         const res = await fetch("/api/assets");
-        const data = await res.json();
+        const data = await readJson(res);
         setGlobalAssets(data);
         if (data.length > 0) {
           setSelectedGlobalSym(data[0].sym);
@@ -189,7 +198,7 @@ export default function App() {
       try {
         setLoadingIndiaStocks(true);
         const res = await fetch("/api/india/stocks");
-        const data = await res.json();
+        const data = await readJson(res);
         if (data.success) {
           setIndianStocks(data.stocks);
           if (data.stocks.length > 0) {
@@ -213,7 +222,7 @@ export default function App() {
       // 1) Poll Global Datasets status
       const resDatasets = await fetch("/api/datasets");
       if (resDatasets.ok) {
-        const data = await resDatasets.json();
+        const data = await readJson(resDatasets);
         if (data.success) {
           setGlobalDatasets(data.datasets);
         }
@@ -222,7 +231,7 @@ export default function App() {
       // 2) Poll Global Background Job status
       const resGlobalJob = await fetch("/api/global-status");
       if (resGlobalJob.ok) {
-        const data = await resGlobalJob.json();
+        const data = await readJson(resGlobalJob);
         if (data.success) {
           setGlobalJob(data.job);
         }
@@ -231,7 +240,7 @@ export default function App() {
       // 3) Poll Indian Market Background Job & Files status
       const resIndia = await fetch("/api/india/status");
       if (resIndia.ok) {
-        const data = await resIndia.json();
+        const data = await readJson(resIndia);
         if (data.success) {
           setIndianJob(data.job);
           setIndianFiles(data.files);
@@ -262,7 +271,7 @@ export default function App() {
     try {
       setDlError(null);
       const res = await fetch("/api/generate-global", { method: "POST" });
-      const data = await res.json();
+      const data = await readJson(res);
       if (!res.ok) throw new Error(data.error || "Failed to start downloader");
       setRefreshKey(k => k + 1);
     } catch (err: any) {
@@ -275,7 +284,7 @@ export default function App() {
     try {
       setDlError(null);
       const res = await fetch(`/api/india/generate?interval=${interval}&universe=${universe}`, { method: "POST" });
-      const data = await res.json();
+      const data = await readJson(res);
       if (!res.ok) throw new Error(data.error || "Failed to start Indian exporter");
       setRefreshKey(k => k + 1);
     } catch (err: any) {
@@ -288,7 +297,7 @@ export default function App() {
     try {
       setDlError(null);
       const res = await fetch("/api/india/cancel", { method: "POST" });
-      const data = await res.json();
+      const data = await readJson(res);
       if (!res.ok) throw new Error(data.error || "Failed to cancel");
       setRefreshKey(k => k + 1);
     } catch (err: any) {
@@ -350,7 +359,7 @@ export default function App() {
       const labelName = asset ? asset.name.replace(/[\/ ]/g, "_") : selectedGlobalSym;
       
       const res = await fetch(`/api/chart?symbol=${encodeURIComponent(selectedGlobalSym)}&interval=${selectedGlobalInterval}`);
-      const data = await res.json();
+      const data = await readJson(res);
       if (!res.ok) throw new Error(data.error || "Failed to fetch stock candles");
       
       const candles = data.candles || [];

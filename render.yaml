@@ -8,3 +8,7 @@ services:
     envVars:
       - key: NODE_ENV
         value: production
+      # Render free plan has 512 MB RAM. The screener candle cache can use ~250 MB after a
+      # full 500-stock scan, so it is off here. Set to 10 on a bigger plan.
+      - key: BAR_CACHE_MIN
+        value: "0"
