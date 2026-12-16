@@ -82,23 +82,76 @@ def open_page(url, force_browser=False):
     return d
 
 
+DATE_HEAD = re.compile(r"date|last|closing|deadline|walk|तिथि|दिनांक|तारीख", re.I)
+
+
+def _labelled_row(tr):
+    """Row text where cells under a date-like column header carry that header,
+    e.g. '... | Last Date of Application Submission: 30-Dec-2026 | ...'.
+    Plain row text when the table has no matching header row."""
+    table = tr.find_parent("table")
+    cells = tr.find_all(["td", "th"], recursive=False)
+    if table is None or len(cells) < 2:
+        return None
+    head = None
+    for row in table.find_all("tr"):
+        if row is tr:
+            break
+        hs = row.find_all(["th", "td"], recursive=False)
+        if row.find("th") is not None and len(hs) == len(cells):
+            head = [docs.clean(h.get_text(" ")) for h in hs]
+    if not head or not any(DATE_HEAD.search(h) for h in head):
+        return None
+    parts = []
+    for h, c in zip(head, cells):
+        txt = docs.clean(c.get_text(" "))
+        if txt and DATE_HEAD.search(h) and len(h) <= 80:
+            txt = f"{h}: {txt}"
+        parts.append(txt)
+    return docs.clean(" | ".join(p for p in parts if p))
+
+
+def _after_text(child, limit=200):
+    """Text right after a node inside its parent (e.g. 'Last Date 30-Dec-2026' under a news link)."""
+    out = ""
+    for sib in child.next_siblings:
+        t = sib.get_text(" ") if hasattr(sib, "get_text") else str(sib)
+        t = docs.clean(t)
+        if not t:
+            continue
+        if getattr(sib, "find", None) and sib.name != "a" and sib.find("a", href=True) is not None:
+            break                        # the next notice starts here
+        if sib.name == "a":
+            break
+        out += " " + t
+        if len(out) >= limit:
+            break
+    return docs.clean(out)[:limit]
+
+
 def _row_context(a):
     """Text of the table row / list item holding this link (limited length)."""
-    node = a
+    node, child = a, a
     for _ in range(5):
-        node = node.parent
+        child, node = node, node.parent
         if node is None:
             break
         if node.name in ("tr", "li", "p", "div", "td", "article", "section"):
             txt = docs.clean(node.get_text(" "))
             if len(txt) >= len(docs.clean(a.get_text(" "))) + 5 or node.name in ("tr", "li"):
                 if len(txt) <= 700:
+                    tr = node if node.name == "tr" else (node.parent if node.name == "td" else None)
+                    if tr is not None and tr.name == "tr":
+                        lab = _labelled_row(tr)
+                        if lab and len(lab) <= 900:
+                            return lab
                     if node.name == "td" and node.parent is not None and node.parent.name == "tr":
                         t2 = docs.clean(node.parent.get_text(" "))
                         if len(t2) <= 700:
                             return t2
                     return txt
-                return docs.clean(a.get_text(" "))
+                # container too big (a whole news box): link text + the text right after it
+                return docs.clean(docs.clean(a.get_text(" ")) + " " + _after_text(child))
     return docs.clean(a.get_text(" "))
 
 
@@ -176,6 +229,41 @@ def candidates_from_page(doc, org, site, group, seen, out, queue_pages, depth):
         out.append(Candidate(org=org, site=site, title=t, url=u, ctx=ctx, group=group, source_page=doc.final_url))
 
 
+HOME_ALTS = ("index.php", "index.aspx", "Home.aspx", "index.jsp", "home.php", "index.htm")
+_YEAR = re.compile(r"(?<!\d)(20[0-4]\d)(?!\d)")
+
+
+def newest_year(doc):
+    """Newest year mentioned on a page (text + link URLs); None if none."""
+    html = doc.text_html()
+    soup = BeautifulSoup(html, "html.parser")
+    for t in soup(["script", "style", "noscript"]):
+        t.decompose()
+    blob = soup.get_text(" ") + " " + " ".join(a.get("href", "") for a in soup.find_all("a", href=True))
+    ys = [int(y) for y in _YEAR.findall(dates.norm(blob)) if int(y) <= config.TODAY.year + 1]
+    return max(ys) if ys else None
+
+
+def _fresher_home(home, year):
+    """Some sites serve an old static index.html at '/' while the live homepage is index.php
+    (e.g. gbpihed.gov.in). Try the usual homepage names and return one that is clearly newer."""
+    seen_html = home.text_html()[:20000]
+    for name in HOME_ALTS:
+        u = urljoin(home.final_url, "/" + name)
+        if u.rstrip("/") == home.final_url.rstrip("/"):
+            continue
+        d = fetch.get(u, timeout=(10, 20))
+        if not d.ok or d.kind != "html" or d.text_html()[:20000] == seen_html:
+            continue
+        head = docs.clean(BeautifulSoup(d.text_html()[:6000], "html.parser").get_text(" "))[:600]
+        if re.search(r"not\s*found|\b404\b|\berror\b|does\s*not\s*exist", head, re.I):
+            continue
+        y = newest_year(d)
+        if y is not None and y >= config.TODAY.year - 1 and y > year and len(links_on(d)) >= 8:
+            return d
+    return None
+
+
 def discover(org, site, group="central", start_urls=None, max_pages=8, max_candidates=40,
              force_browser=False, time_budget=240, log=None):
     """Return (candidates, notes)."""
@@ -185,6 +273,13 @@ def discover(org, site, group="central", start_urls=None, max_pages=8, max_candi
     home = open_page(base, force_browser)
     if not home.ok and base.startswith("https://"):
         home = open_page("http://" + base[8:], force_browser)
+    if home.ok and home.kind == "html":
+        y = newest_year(home)
+        if y is not None and y < config.TODAY.year - 1:
+            alt = _fresher_home(home, y)
+            if alt is not None:
+                log.append(f"  homepage {home.final_url} looks old (newest year {y}); using {alt.final_url}")
+                home = alt
     pages_done, seen, cands = set(), set(), []
     queue_pages = []
     if home.ok and home.kind == "html":

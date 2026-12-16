@@ -61,5 +61,22 @@ check("post", extract.post_name("Walk-In-Interview for the post of Junior Consul
 check("post body", extract.post_name("View PDF", "Name of the Post: Project Technical Support II\n"), "Project Technical Support II")
 check("vacancies hindi", extract.vacancies("", "के कुल-02 (अनारक्षित-01 पद) रिक्त पदों पर"), 2)
 check("type", extract.vtype("Walk-in for JRF on contract basis", ""), "Contract")
+
+# superscript ordinal split onto its own line in PDF text (GB Pant NIHE project adverts)
+check("last_date ordinal split", dates.last_date("only on or before 11:59 PM on 28\nth December, 2026."), (D(2026, 12, 28), "labelled"))
+
+# listing tables: a date column's header labels the date (gbpihed.gov.in/vacancy.php)
+from bs4 import BeautifulSoup  # noqa: E402
+from vacscan import discover  # noqa: E402
+_html = ("<table><tr><th>S.No.</th><th>Title</th><th>Advertisement No.</th><th>Last Date of Application Submission</th>"
+         "<th>Walkin Date</th></tr><tr><td>1</td><td><a href='a.pdf'>Applications are invited for the posts of "
+         "Scientist-C (1 No. - ST), Lower Division Clerk (1 No.-EWS)</a> (0.93 MB)</td><td>GBPI-1/2026</td>"
+         "<td>30-Dec-2026</td><td>Not Applicable</td></tr></table>")
+_ctx = discover._row_context(BeautifulSoup(_html, "html.parser").find("a"))
+check("table header labels last date", dates.last_date(_ctx)[0], D(2026, 12, 30))
+_html2 = ("<div class='news'><h5>RECRUITMENT</h5><div><img src='new.gif'><a href='b.pdf'>Applications are invited for the "
+          "posts of Scientist-C</a><br><span>Last Date 30-Dec-2026</span></div>" + "<p>" + "x " * 400 + "</p></div>")
+_ctx2 = discover._row_context(BeautifulSoup(_html2, "html.parser").find("a"))
+check("news box: last date after the link", dates.last_date(_ctx2)[0], D(2026, 12, 30))
 print("\nall passed" if not fails else f"\n{fails} failed")
 sys.exit(1 if fails else 0)

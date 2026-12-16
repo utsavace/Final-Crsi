@@ -20,6 +20,9 @@ _HIN = re.compile(r"(\d{1,2})\s*(" + "|".join(HI_MON) + r")[,\s]*(\d{4})")
 def norm(text):
     t = (text or "").translate(DEV).replace("‌", "").replace("‍", "")
     t = re.sub(r"(\d)\s?[.,]{2}\s?(\d)", r"\1.\2", t)      # OCR: "12.,2026" -> "12.2026"
+    # superscript ordinals land on their own line / after a space in PDF text: "28\nth December" -> "28th December"
+    t = re.sub(r"(?<!\d)(\d{1,2})[ \t]*\n?[ \t]*(st|nd|rd|th)\b(?=[\s,.-]*(?:of\s+)?(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec))",
+               r"\1\2", t, flags=re.I)
     return _OCRDATE.sub(_fix_ocr_date, t)
 
 
