@@ -5,3 +5,6 @@ assets/downloads/*.csv
 assets/downloads/*.gz
 !assets/downloads/.gitkeep
 .cache/
+tools/vacancy-scanner/cache/
+tools/vacancy-scanner/results/
+assets/vacancies/

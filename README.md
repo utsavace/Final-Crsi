@@ -8,6 +8,7 @@ Ek hi app me saare trading modules. Abhi 4 modules:
 | 📉 Min CRSI Ever | CRSI apne 5 lowest-ever readings ke paas (daily + weekly) | same |
 | 🥣 Weekly Rounding Bottom | Weekly saucer + volume-MA U shape | same (`scanners.ts`) |
 | 📰 News Sentiment (FinBERT) | Google News headlines pe FinBERT score: single stock + Nifty 500 scan, top +/- 10, CSV upload/download | `server/modules/sentiment`, `src/modules/sentiment` |
+| 🏛️ Govt Vacancies | Sarkari vacancies (9 State PSC / Central / Other websites) — aapka Python Vacancy Scanner v2 | `tools/vacancy-scanner`, `server/modules/vacancies`, `src/modules/vacancies` |
 | 🗄️ Bulk Data | Global 165 assets + NSE Nifty bulk CSV exporter | `server/modules/bulkdata`, `src/modules/bulkdata` |
 
 Strategy logic original apps se bina badle copy hua hai.
@@ -49,6 +50,13 @@ Port badalna ho to: `set PORT=4000 && npm run dev`
 - Default `FINBERT_DTYPE=q8` (kam RAM, Render free ke liye). Python jaisa bilkul exact score chahiye to local PC pe `.env` me `FINBERT_DTYPE=fp32` (~440 MB).
 - `FINBERT_IDLE_MIN=10`: 10 min koi use na ho to model RAM se hata diya jata hai.
 - Python script wali CSV "Upload CSV" se dekh sakte ho.
+
+## Govt Vacancies notes
+
+- Scanner Python me hai (browser + OCR), code `tools/vacancy-scanner` me bina badle rakha hai.
+- **PC pe (npm run dev):** pehli baar `tools\vacancy-scanner\setup_windows.bat` chalao. Phir ERP me Run button se PSC / Other / Central / All scan chalao, log wahin dikhega.
+- Purana scanner folder hi use karna ho (jisme cache hai) to `.env` me `VAC_SCANNER_DIR=C:\path\to\vacancy-scanner-v2`. Uske `results\latest_*.html` ERP apne aap padh leta hai (5 baje wala scheduled scan bhi).
+- **Render / AI Studio pe:** scan nahi chal sakta. PC ka `results\latest_psc.html` (ya central / other, .csv bhi chalega) "Upload result" se daalo. Render restart pe upload mit jata hai.
 
 ## Naya module kaise jodein
 

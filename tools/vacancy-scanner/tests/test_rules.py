@@ -1,0 +1,65 @@
+"""Checks for the date / classification / extraction rules: python tests/test_rules.py"""
+import datetime as dt
+import os
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from vacscan import classify, config, dates, extract  # noqa: E402
+from vacscan.krutidev import convert  # noqa: E402
+
+config.set_today(dt.date(2026, 12, 9))
+D = dt.date
+fails = 0
+
+
+def check(name, got, want):
+    global fails
+    ok = got == want
+    fails += not ok
+    print(("ok   " if ok else "FAIL ") + name + ("" if ok else f"   got {got!r} want {want!r}"))
+
+
+LAST = [
+    ("Last date for receipt of applications is 15.12.2026", D(2026, 12, 15)),
+    ("ऑनलाइन आवेदन भरने की अंतिम तिथि 22.01.2027", D(2027, 1, 22)),
+    ("Walk-in interview on 18th December 2026 at 10 AM", D(2026, 12, 18)),
+    ("Candidates born between 01.08.1990 and 01.08.2008. Applications on or before December 20, 2026.", D(2026, 12, 20)),
+    ("पत्रांक-242, दिनांक-23.10.2006 के आलोक में ... दिनांक 04.08.1979 से 04.08.2026 तक आयु", None),
+    ("Online application from 20/11/2026 to 21/12/2026", D(2026, 12, 21)),
+    ("आवेदन दिनांक १०.१२.२०२६ तक स्वीकार किये जायेंगे", D(2026, 12, 10)),
+    ("Last date extended upto 04th December, 2026", D(2026, 12, 4)),
+    ("Home | 01/12/2026 7:16 AM | news", None),
+    ("2. | भुगतान की अंतिम तिथि 24.04.2027 |\n4. | ऑनलाइन आवेदन भरने की अंतिम तिथि 22.01.2027", D(2027, 1, 22)),
+    ("Last date for fee payment 20.12.2026. Last date for online application 22.12.2026", D(2026, 12, 22)),
+    ("(iv) | ऑनलाइन आवे मरने की अंतिम तिथि 34.42.,2026", D(2026, 12, 31)),
+]
+for t, want in LAST:
+    check("last_date: " + t[:50].replace("\n", " "), dates.last_date(t)[0], want)
+
+check("url date dmy", dates.from_url("x/Advt_Law_Officer_Exam_2026_Dated_04_11_2026.pdf")[0], D(2026, 11, 4))
+check("url date ymd", dates.from_url("x/AEDO_BPSC-20261126-d39c5b.pdf")[0], D(2026, 11, 26))
+check("publish hindi", dates.publish_from_text("विज्ञापन सं.-27/2026 दिनांक-07.12.2026 कला एवं संस्कृति"), D(2026, 12, 7))
+
+TITLES = [
+    ("Advertisement for Research Associate", "ad"), ("Result of Assistant Engineer", "not_ad"),
+    ("List of Eligible and Not-Eligible candidates for the post of Professor", "not_ad"),
+    ("Recruitments", "listing"), ("View Advertisement", "generic"),
+    ("Advertisement (English & Hindi) ( 614.10 KB) View", "generic"),
+    ("Walk-in Interview for JRF on 04-12-2026", "ad"),
+    ("सहायक प्राध्यापक परीक्षा - 2024 के पद हेतु उम्मीदवारी निरस्त", "not_ad"),
+    ("Applications are invited from eligible candidates for the post of Driver", "ad"),
+    ("Last date extended for Advt 08/2026", "extension"), ("Why Recruit from IIFT?", "not_ad"),
+    ("Notice regarding interview schedule", "not_ad"),
+]
+for t, want in TITLES:
+    check("title: " + t[:50], classify.title_verdict(t), want)
+
+check("kruti", convert("vkosnu dh vafre frfFk 10-12-2026"), "आवेदन की अंतिम तिथि 10.12.2026")
+check("kruti 2", convert(">kj[k.M yksd lsok vk;ksx"), "झारखण्ड लोक सेवा आयोग")
+check("post", extract.post_name("Walk-In-Interview for the post of Junior Consultant & Research Officer sanctioned under", ""),
+      "Junior Consultant & Research Officer")
+check("post body", extract.post_name("View PDF", "Name of the Post: Project Technical Support II\n"), "Project Technical Support II")
+check("vacancies hindi", extract.vacancies("", "के कुल-02 (अनारक्षित-01 पद) रिक्त पदों पर"), 2)
+check("type", extract.vtype("Walk-in for JRF on contract basis", ""), "Contract")
+print("\nall passed" if not fails else f"\n{fails} failed")
+sys.exit(1 if fails else 0)

@@ -12,6 +12,7 @@ import React from 'react';
 import ScreenerModule, { ScreenerTab } from '../modules/screener/ScreenerModule';
 import BulkDataModule from '../modules/bulkdata/BulkDataModule';
 import SentimentModule from '../modules/sentiment/SentimentModule';
+import VacanciesModule from '../modules/vacancies/VacanciesModule';
 
 export interface HostProps {
   activeModuleId: string;                 // which sidebar item is selected (only for this host)
@@ -33,6 +34,7 @@ export const hosts: ErpHost[] = [
   },
   { id: 'bulkdata', render: () => <BulkDataModule /> },
   { id: 'sentiment', render: () => <SentimentModule /> },
+  { id: 'vacancies', render: () => <VacanciesModule /> },
 ];
 
 export const modules: ErpModule[] = [
@@ -41,4 +43,5 @@ export const modules: ErpModule[] = [
   { id: 'rounding', label: 'Weekly Rounding Bottom', icon: '🥣', group: 'Screeners', host: 'screener', description: 'Weekly saucer + volume-MA U shape' },
   { id: 'sentiment', label: 'News Sentiment (FinBERT)', icon: '📰', group: 'Screeners', host: 'sentiment', description: 'FinBERT score on Google News headlines' },
   { id: 'bulkdata', label: 'Bulk Data',           icon: '🗄️', group: 'Data',      host: 'bulkdata', description: 'Global + NSE bulk CSV exporter' },
+  { id: 'vacancies', label: 'Govt Vacancies',      icon: '🏛️', group: 'Personal',  host: 'vacancies', description: 'Sarkari vacancies (PSC / Central / Other) from the vacancy scanner' },
 ];

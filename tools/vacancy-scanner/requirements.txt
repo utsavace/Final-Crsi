@@ -1,0 +1,6 @@
+requests
+beautifulsoup4
+pymupdf
+pytesseract
+Pillow
+playwright

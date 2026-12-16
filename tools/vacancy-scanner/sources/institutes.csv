@@ -1,0 +1,317 @@
+category,name,website
+IIT,IIT Bombay,iitb.ac.in
+IIT,IIT Delhi,iitd.ac.in
+IIT,IIT Madras,iitm.ac.in
+IIT,IIT Kanpur,iitk.ac.in
+IIT,IIT Kharagpur,iitkgp.ac.in
+IIT,IIT Roorkee,iitr.ac.in
+IIT,IIT Guwahati,iitg.ac.in
+IIT,IIT Hyderabad,iith.ac.in
+IIT,IIT Ropar,iitrpr.ac.in
+IIT,IIT Bhubaneswar,iitbbs.ac.in
+IIT,IIT Gandhinagar,iitgn.ac.in
+IIT,IIT Jodhpur,iitj.ac.in
+IIT,IIT Patna,iitp.ac.in
+IIT,IIT Indore,iiti.ac.in
+IIT,IIT Mandi,iitmandi.ac.in
+IIT,IIT (BHU) Varanasi,iitbhu.ac.in
+IIT,IIT Palakkad,iitpkd.ac.in
+IIT,IIT Tirupati,iittp.ac.in
+IIT,IIT (ISM) Dhanbad,iitism.ac.in
+IIT,IIT Bhilai,iitbhilai.ac.in
+IIT,IIT Goa,iitgoa.ac.in
+IIT,IIT Jammu,iitjammu.ac.in
+IIT,IIT Dharwad,iitdh.ac.in
+NIT,NIT Agartala,nita.ac.in
+NIT,MNNIT Allahabad,mnnit.ac.in
+NIT,NIT Arunachal Pradesh,nitap.ac.in
+NIT,MANIT Bhopal,manit.ac.in
+NIT,NIT Calicut,nitc.ac.in
+NIT,NIT Delhi,nitdelhi.ac.in
+NIT,NIT Durgapur,nitdgp.ac.in
+NIT,NIT Goa,nitgoa.ac.in
+NIT,NIT Hamirpur,nith.ac.in
+NIT,MNIT Jaipur,mnit.ac.in
+NIT,NIT Jalandhar,nitj.ac.in
+NIT,NIT Jamshedpur,nitjsr.ac.in
+NIT,NIT Kurukshetra,nitkkr.ac.in
+NIT,NIT Manipur,nitmanipur.ac.in
+NIT,NIT Meghalaya,nitm.ac.in
+NIT,NIT Mizoram,nitmz.ac.in
+NIT,NIT Nagaland,nitnagaland.ac.in
+NIT,VNIT Nagpur,vnit.ac.in
+NIT,NIT Patna,nitp.ac.in
+NIT,NIT Puducherry,nitpy.ac.in
+NIT,NIT Raipur,nitrr.ac.in
+NIT,NIT Rourkela,nitrkl.ac.in
+NIT,NIT Sikkim,nitsikkim.ac.in
+NIT,NIT Silchar,nits.ac.in
+NIT,NIT Srinagar,nitsri.ac.in
+NIT,SVNIT Surat,svnit.ac.in
+NIT,NIT Surathkal,nitk.ac.in
+NIT,NIT Tiruchirappalli,nitt.edu
+NIT,NIT Uttarakhand,nituk.ac.in
+NIT,NIT Warangal,nitw.ac.in
+NIT,NIT Andhra Pradesh,nitandhra.ac.in
+IIM,IIM Ahmedabad,iima.ac.in
+IIM,IIM Bangalore,iimb.ac.in
+IIM,IIM Calcutta,iimcal.ac.in
+IIM,IIM Lucknow,iiml.ac.in
+IIM,IIM Kozhikode,iimk.ac.in
+IIM,IIM Indore,iimidr.ac.in
+IIM,IIM Shillong,iimshillong.ac.in
+IIM,IIM Rohtak,iimrohtak.ac.in
+IIM,IIM Ranchi,iimranchi.ac.in
+IIM,IIM Raipur,iimraipur.ac.in
+IIM,IIM Tiruchirappalli,iimtrichy.ac.in
+IIM,IIM Udaipur,iimu.ac.in
+IIM,IIM Kashipur,iimkashipur.ac.in
+IIM,IIM Amritsar,iimamritsar.ac.in
+IIM,IIM Bodh Gaya,iimbg.ac.in
+IIM,IIM Nagpur,iimnagpur.ac.in
+IIM,IIM Sambalpur,iimsambalpur.ac.in
+IIM,IIM Sirmaur,iimsirmaur.ac.in
+IIM,IIM Visakhapatnam,iimv.ac.in
+IIM,IIM Jammu,iimj.ac.in
+IIM,IIM Mumbai,iimmumbai.ac.in
+IIIT,IIIT Allahabad,iiita.ac.in
+IIIT,IIITM Gwalior,iiitm.ac.in
+IIIT,IIITDM Jabalpur,iiitdmj.ac.in
+IIIT,IIITDM Kancheepuram,iiitdm.ac.in
+IIIT,IIITDM Kurnool,iiitk.ac.in
+IIIT,IIIT Guwahati,iiitg.ac.in
+IIIT,IIIT Vadodara,iiitvadodara.ac.in
+IIIT,IIIT Kota,iiitkota.ac.in
+IIIT,IIIT Sri City,iiits.ac.in
+IIIT,IIIT Una,iiitu.ac.in
+IIIT,IIIT Sonepat,iiitsonepat.ac.in
+IIIT,IIIT Kalyani,iiitkalyani.ac.in
+IIIT,IIIT Lucknow,iiitl.ac.in
+IIIT,IIIT Dharwad,iiitdwd.ac.in
+IIIT,IIIT Kottayam,iiitkottayam.ac.in
+IIIT,IIIT Manipur,iiitmanipur.ac.in
+IIIT,IIIT Tiruchirappalli,iiitt.ac.in
+IIIT,IIIT Ranchi,iiitranchi.ac.in
+IIIT,IIIT Nagpur,iiitn.ac.in
+IIIT,IIIT Pune,iiitp.ac.in
+IIIT,IIIT Bhagalpur,iiitbh.ac.in
+IIIT,IIIT Bhopal,iiitbhopal.ac.in
+IIIT,IIIT Surat,iiitsurat.ac.in
+IIIT,IIIT Agartala,iiitagartala.ac.in
+IIIT,IIIT Raichur,iiitr.ac.in
+IIIT,IIIT Delhi,iiitd.ac.in
+Science,IISc Bengaluru,iisc.ac.in
+Science,IISER Bhopal,iiserb.ac.in
+Science,IISER Kolkata,iiserkol.ac.in
+Science,IISER Mohali,iisermohali.ac.in
+Science,IISER Pune,iiserpune.ac.in
+Science,IISER Thiruvananthapuram,iisertvm.ac.in
+Science,IISER Tirupati,iisertirupati.ac.in
+Science,IISER Berhampur,iiserbpr.ac.in
+Science,NISER Bhubaneswar,niser.ac.in
+Science,TIFR Mumbai,tifr.res.in
+Science,ISI Kolkata,isical.ac.in
+Science,JNCASR Bengaluru,jncasr.ac.in
+Science,IUCAA Pune,iucaa.in
+Science,PRL Ahmedabad,prl.res.in
+Design,NID,nid.edu
+Design,SPA Delhi,spa.ac.in
+Design,SPA Bhopal,spabhopal.ac.in
+Design,SPA Vijayawada,spav.ac.in
+CFTI,IIEST Shibpur,iiests.ac.in
+CFTI,SLIET Longowal,sliet.ac.in
+CFTI,NERIST Nirjuli,nerist.ac.in
+CFTI,CIT Kokrajhar,cit.ac.in
+CFTI,NIFFT Ranchi,nifft.ac.in
+CFTI,IIFT Delhi,iift.ac.in
+CFTI,NITTTR Bhopal,nitttrbpl.ac.in
+CFTI,NITTTR Chandigarh,nitttrchd.ac.in
+CFTI,NITTTR Chennai,nitttrc.edu.in
+CFTI,NITTTR Kolkata,nitttrkol.ac.in
+Medical,AIIMS New Delhi,aiims.edu
+Medical,AIIMS Bhopal,aiimsbhopal.edu.in
+Medical,AIIMS Bhubaneswar,aiimsbhubaneswar.nic.in
+Medical,AIIMS Jodhpur,aiimsjodhpur.edu.in
+Medical,AIIMS Patna,aiimspatna.edu.in
+Medical,AIIMS Raipur,aiimsraipur.edu.in
+Medical,AIIMS Rishikesh,aiimsrishikesh.edu.in
+Medical,AIIMS Nagpur,aiimsnagpur.edu.in
+Medical,AIIMS Mangalagiri,aiimsmangalagiri.edu.in
+Medical,AIIMS Bathinda,aiimsbathinda.edu.in
+Medical,AIIMS Bibinagar,aiimsbibinagar.edu.in
+Medical,AIIMS Gorakhpur,aiimsgorakhpur.edu.in
+Medical,AIIMS Kalyani,aiimskalyani.edu.in
+Medical,AIIMS Deoghar,aiimsdeoghar.edu.in
+Medical,AIIMS Guwahati,aiimsguwahati.edu.in
+Medical,AIIMS Bilaspur,aiimsbilaspur.edu.in
+Medical,AIIMS Jammu,aiimsjammu.edu.in
+Medical,AIIMS Awantipora,aiimskashmir.edu.in
+Medical,AIIMS Rajkot,aiimsrajkot.edu.in
+Medical,AIIMS Madurai,aiimsmadurai.edu.in
+Medical,PGIMER Chandigarh,pgimer.edu.in
+Medical,JIPMER Puducherry,jipmer.edu.in
+Medical,NIMHANS Bengaluru,nimhans.ac.in
+Medical,SGPGIMS Lucknow,sgpgi.ac.in
+Medical,NBEMS,natboard.edu.in
+Medical,NMC,nmc.org.in
+Medical,ESIC,esic.gov.in
+Medical,CGHS,cghs.gov.in
+Medical,Safdarjung Hospital,vmmc-sjh.nic.in
+Medical,Dr. RML Hospital,rmlh.nic.in
+Medical,Lady Hardinge Medical College,lhmc-hosp.gov.in
+Medical,NIHFW,nihfw.org
+Medical,AIIA,aiia.gov.in
+Medical,National Institute of Ayurveda Jaipur,nia.nic.in
+Medical,CCRAS,ccras.nic.in
+Medical,CCRH,ccrhindia.nic.in
+Central Body,UGC,ugc.gov.in
+Central Body,AICTE,aicte-india.org
+Central Body,NCERT,ncert.nic.in
+Central Body,CBSE,cbse.gov.in
+Central Body,NTA,nta.ac.in
+Central Body,NIOS,nios.ac.in
+Central Body,Kendriya Vidyalaya Sangathan,kvsangathan.nic.in
+Central Body,Navodaya Vidyalaya Samiti,navodaya.gov.in
+Central Body,ICAR,icar.org.in
+Central Body,ICMR,icmr.gov.in
+Central Body,CSIR,csir.res.in
+Central Body,DRDO,drdo.gov.in
+Central Body,ISRO,isro.gov.in
+Central Body,BARC,barc.gov.in
+Central Body,DAE,dae.gov.in
+Central Body,DST,dst.gov.in
+Central Body,DBT,dbtindia.gov.in
+Central Body,C-DAC,cdac.in
+Central Body,NIELIT,nielit.gov.in
+Central Body,Archaeological Survey of India,asi.nic.in
+Central Body,Botanical Survey of India,bsi.gov.in
+Central Body,Zoological Survey of India,zsi.gov.in
+Central Body,NHM,nhm.gov.in
+Central Body,NITI Aayog,niti.gov.in
+Central Body,ICSSR,icssr.org
+Recruitment Board,UPSC,upsc.gov.in
+Recruitment Board,SSC,ssc.gov.in
+Recruitment Board,Railway Recruitment Boards,indianrailways.gov.in
+Recruitment Board,National Career Service,ncs.gov.in
+Recruitment Board,Employment News,employmentnews.gov.in
+Recruitment Board,DSSSB,dsssb.delhi.gov.in
+Recruitment Board,APPSC Andhra Pradesh,psc.ap.gov.in
+Recruitment Board,APPSC Arunachal,appsc.gov.in
+Recruitment Board,APSC Assam,apsc.nic.in
+Recruitment Board,BPSC Bihar,bpsc.bihar.gov.in
+Recruitment Board,CGPSC,psc.cg.gov.in
+Recruitment Board,Goa PSC,gpsc.goa.gov.in
+Recruitment Board,GPSC Gujarat,gpsc.gujarat.gov.in
+Recruitment Board,HPSC Haryana,hpsc.gov.in
+Recruitment Board,HPPSC Himachal,hppsc.hp.gov.in
+Recruitment Board,JKPSC,jkpsc.nic.in
+Recruitment Board,JPSC Jharkhand,jpsc.gov.in
+Recruitment Board,KPSC Karnataka,kpsc.kar.nic.in
+Recruitment Board,Kerala PSC,keralapsc.gov.in
+Recruitment Board,MPPSC,mppsc.mp.gov.in
+Recruitment Board,MPSC Maharashtra,mpsc.gov.in
+Recruitment Board,MPSC Manipur,mpscmanipur.gov.in
+Recruitment Board,MPSC Meghalaya,mpsc.nic.in
+Recruitment Board,Mizoram PSC,mpsc.mizoram.gov.in
+Recruitment Board,NPSC Nagaland,npsc.co.in
+Recruitment Board,OPSC Odisha,opsc.gov.in
+Recruitment Board,PPSC Punjab,ppsc.gov.in
+Recruitment Board,RPSC Rajasthan,rpsc.rajasthan.gov.in
+Recruitment Board,Sikkim PSC,spscskm.gov.in
+Recruitment Board,TNPSC,tnpsc.gov.in
+Recruitment Board,TGPSC Telangana,tgpsc.gov.in
+Recruitment Board,TPSC Tripura,tpsc.tripura.gov.in
+Recruitment Board,UPPSC,uppsc.up.nic.in
+Recruitment Board,UKPSC,ukpsc.gov.in
+Recruitment Board,WBPSC,wbpsc.gov.in
+Research,ARIES Nainital,aries.res.in
+Research,IIA Bengaluru,iiap.res.in
+Research,RRI Bengaluru,rri.res.in
+Research,BSIP Lucknow,bsip.res.in
+Research,WIHG Dehradun,wihg.res.in
+Research,IIG Mumbai,iigm.res.in
+Research,S.N. Bose Centre,bose.res.in
+Research,IASST Guwahati,iasst.gov.in
+Research,ARCI Hyderabad,arci.res.in
+Research,NCRA-TIFR,ncra.tifr.res.in
+Research,HRI Prayagraj,hri.res.in
+Research,IMSc Chennai,imsc.res.in
+Research,ICTS-TIFR,icts.res.in
+Research,SINP Kolkata,saha.ac.in
+Research,IOP Bhubaneswar,iopb.res.in
+Research,IPR Gandhinagar,ipr.res.in
+Research,RRCAT Indore,rrcat.gov.in
+Research,IGCAR Kalpakkam,igcar.gov.in
+Research,CSIR-NPL,nplindia.org
+Research,CSIR-NIO,nio.res.in
+Research,CSIR-NGRI,ngri.res.in
+Research,CSIR-CCMB,ccmb.res.in
+Research,CSIR-CDRI,cdri.res.in
+Research,CSIR-NBRI,nbri.res.in
+Research,CSIR-IMTECH,imtech.res.in
+Research,CSIR-NCL,ncl-india.org
+Research,CSIR-IICT,iict.res.in
+Research,CSIR-NEERI,neeri.res.in
+Forest,ICFRE,icfre.gov.in
+Forest,FRI Dehradun,fri.icfre.gov.in
+Forest,WII Dehradun,wii.gov.in
+Forest,IGNFA,ignfa.gov.in
+Forest,IWST Bengaluru,iwst.icfre.gov.in
+Forest,IFGTB Coimbatore,ifgtb.icfre.gov.in
+Forest,TFRI Jabalpur,tfri.icfre.gov.in
+Forest,AFRI Jodhpur,afri.icfre.gov.in
+Forest,HFRI Shimla,hfri.icfre.gov.in
+Forest,RFRI Jorhat,rfri.icfre.gov.in
+Forest,IFP Ranchi,ifp.icfre.gov.in
+Forest,CFRHRD Chhindwara,cfrhrd.icfre.gov.in
+Forest,GB Pant NIHE,gbpihed.gov.in
+Culture,National School of Drama (NSD),nsd.gov.in
+Culture,Sangeet Natak Akademi,sangeetnatak.gov.in
+Culture,Lalit Kala Akademi,lalitkala.gov.in
+Culture,Sahitya Akademi,sahitya-akademi.gov.in
+Culture,Indira Gandhi National Centre for the Arts (IGNCA),ignca.gov.in
+Culture,Centre for Cultural Resources and Training (CCRT),ccrtindia.gov.in
+Culture,National Museum New Delhi,nationalmuseumindia.gov.in
+Culture,National Gallery of Modern Art (NGMA),ngmaindia.gov.in
+Culture,National Archives of India,nationalarchives.nic.in
+Culture,National Council of Science Museums (NCSM),ncsm.gov.in
+Culture,Kalakshetra Foundation Chennai,kalakshetra.in
+Culture,Victoria Memorial Hall Kolkata,victoriamemorial-cal.org
+Culture,Salar Jung Museum Hyderabad,salarjungmuseum.in
+Culture,Indian Museum Kolkata,indianmuseumkolkata.org
+Culture,National Library Kolkata,nationallibrary.gov.in
+Culture,Raja Rammohun Roy Library Foundation (RRRLF),rrrlf.gov.in
+Culture,Anthropological Survey of India,ansi.gov.in
+Culture,Gandhi Smriti and Darshan Samiti,gandhismriti.gov.in
+Culture,Prime Ministers Museum and Library (PMML),pmml.nic.in
+Culture,Asiatic Society Kolkata,asiaticsocietykolkata.org
+Culture,Kathak Kendra New Delhi,kathakkendra.in
+Culture,Indira Gandhi Rashtriya Manav Sangrahalaya (IGRMS),igrms.com
+Culture,Maulana Abul Kalam Azad Institute of Asian Studies (MAKAIAS),makaias.gov.in
+Culture,Delhi Public Library,dpl.gov.in
+Culture,Ministry of Culture,indiaculture.gov.in
+Culture,North Zone Cultural Centre Patiala,culturenorthindia.com
+Culture,North Central Zone Cultural Centre Prayagraj,nczccindia.in
+Culture,West Zone Cultural Centre Udaipur,wzccindia.com
+Culture,Eastern Zonal Cultural Centre Kolkata,ezcc-india.org
+Culture,South Zone Cultural Centre Thanjavur,szccindia.org
+Culture,South Central Zone Cultural Centre Nagpur,sczcc.gov.in
+Culture,North East Zone Cultural Centre Dimapur,nezccindia.org.in
+Culture,Indian Council for Cultural Relations (ICCR),iccr.gov.in
+Recruitment Board,ASRB (Agricultural Scientists Recruitment Board),asrb.org.in
+Recruitment Board,IBPS (Bank recruitment),ibps.in
+Recruitment Board,RRB (Railway Recruitment Boards portal),rrbcdg.gov.in
+Recruitment Board,UPSSSC Uttar Pradesh,upsssc.gov.in
+Recruitment Board,HSSC Haryana,hssc.gov.in
+Recruitment Board,BSSC Bihar,bssc.bihar.gov.in
+Recruitment Board,UKSSSC Uttarakhand,sssc.uk.gov.in
+Recruitment Board,RSSB Rajasthan,rssb.rajasthan.gov.in
+Recruitment Board,ESB (MP Employees Selection Board),esb.mp.gov.in
+Recruitment Board,JSSC Jharkhand,jssc.jharkhand.gov.in
+Recruitment Board,CG Vyapam,vyapam.cgstate.gov.in
+Recruitment Board,HPRCA Himachal (Rajya Chayan Aayog),hprca.hp.gov.in
+Central Body,Reserve Bank of India,rbi.org.in
+Central Body,SEBI,sebi.gov.in
+Central Body,NABARD,nabard.org
+Central Body,EPFO,epfindia.gov.in
+Central Body,Food Corporation of India,fci.gov.in
