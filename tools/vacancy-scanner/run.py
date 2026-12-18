@@ -5,7 +5,7 @@
   python run.py central         only institutes, universities and central boards
   python run.py update-sources  download the UGC university list (once in a while)
 
-  python run.py other           vacancies listed on freejobalert / govtjobsalert / linkingsky,
+  python run.py other           vacancies listed on freejobalert / govtjobsalert / linkingsky / sarkariresult,
                                 each checked on its official notice ("Other websites" report)
 
 Options: --only TEXT  --limit N  --insecure  --no-browser  --no-ocr  --workers N  --today DD-MM-YYYY
@@ -288,7 +288,7 @@ def main():
                 jobs.append((name, "job-alert", lambda log, rows=chunk: aggregator.candidates(rows, log)))
         if jobs:
             pages.append(run_group("other", jobs, 6, 6,
-                                   "Other websites - freejobalert / govtjobsalert / linkingsky (each checked on the official notice)"))
+                                   "Other websites - freejobalert / govtjobsalert / linkingsky / sarkariresult (each checked on the official notice)"))
     pipeline.save_result_cache()
     if pages and not a.no_open:
         try:

@@ -24,7 +24,7 @@ Saath me har report ki `.csv` (Excel me khulti hai) aur `debug_...txt` (har noti
 
 ## Chalana
 * `run_psc.bat` – sirf 9 State PSC (10–30 min)
-* `run_other.bat` – Other websites (freejobalert / govtjobsalert / linkingsky). Status me 'NOT in main report' = hamare main scan me nahi mili thi.
+* `run_other.bat` – Other websites (freejobalert / govtjobsalert / linkingsky / sarkariresult). Status me 'NOT in main report' = hamare main scan me nahi mili thi.
   In sites se sirf vacancy ka pata aur official link liya jata hai; last date, posts, eligibility official notice se aate hain.
   Jiska official notice na mile (ya sirf job-alert site pe copy ho) woh nahi dikhti.
 * `run_all.bat` – sab (pehli baar 1–3 ghante; baad me cache se jaldi)

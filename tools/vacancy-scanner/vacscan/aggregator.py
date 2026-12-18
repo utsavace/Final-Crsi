@@ -1,4 +1,4 @@
-"""Other websites: job-alert sites (freejobalert.com, govtjobsalert.in, linkingsky.com).
+"""Other websites: job-alert sites (freejobalert.com, govtjobsalert.in, linkingsky.com, sarkariresult.com).
 
 The job-alert site is used only to LEARN that a vacancy exists and where its official
 notification is. Every field in the report is then read from the official notification
@@ -121,9 +121,47 @@ def read_linkingsky(log, max_pages=40):
     return rows
 
 
+SR_LATEST = "https://www.sarkariresult.com/latestjob/"
+SR_ARTICLE = re.compile(r"^https?://(?:www\.)?sarkariresult\.com/[a-z0-9_-]+/[a-z0-9_.-]+/?$", re.I)
+SR_NOT_VACANCY = re.compile(r"eligibility\s*test|\btet\b|\botr\b|one\s*time\s*registration|admission|entrance", re.I)
+
+
+def read_sarkariresult(log, recent_without_date=60):
+    """sarkariresult.com 'Latest Jobs' list. Only the post name and the link to its page are used;
+    the official notification link is then taken from that page and everything else is read from
+    the official notice. The list is newest first, so entries with no last date in their title are
+    kept only among the newest ones."""
+    d = fetch.get(SR_LATEST, timeout=(10, 60))
+    if not d.ok:
+        log.append(f"  sarkariresult not reachable ({d.error})")
+        return []
+    soup = BeautifulSoup(d.text_html(), "html.parser")
+    rows, seen = [], set()
+    for a in soup.find_all("a", href=True):
+        u = a["href"].strip()
+        t = docs.clean(a.get_text(" "))
+        if not SR_ARTICLE.match(u) or u in seen or not re.search(r"online\s*form|recruitment|vacancy|apply|offline\s*form|post", t, re.I):
+            continue
+        if re.search(r"sarkariresult\.com/(?:latestjob|admitcard|result|answerkey|syllabus|admission|important)/?$", u, re.I):
+            continue
+        seen.add(u)
+        name, _, rest = t.partition("|")
+        name = name.strip()
+        if SKIP_TITLE.search(name) or SR_NOT_VACANCY.search(name):
+            continue
+        last = next((x for _, x in dates.find_dates(rest)), None) if rest else None
+        board = re.split(r"\s+(?:Online|Offline|Recruitment|Various|Apprentice|Group|Junior|Senior|Assistant|Trainee|"
+                         r"Constable|Executive|Officer|Teacher|Post|Vacancy|Generalist|Specialist|Manager|Engineer|Clerk|Technician|\d{4})\b", name)[0][:60] or name[:60]
+        rows.append({"source": "sarkariresult", "section": "sarkariresult", "posted": None, "board": board,
+                     "post": name[:150], "qual": "", "advt": "", "agg_last": last, "article": u,
+                     "recent": last is None and len(rows) < recent_without_date})
+    log.append(f"  sarkariresult latest jobs: {len(rows)} rows")
+    return rows
+
+
 def read_all(log):
     rows = []
-    for fn in (read_table, read_govtjobsalert, read_linkingsky):
+    for fn in (read_table, read_govtjobsalert, read_linkingsky, read_sarkariresult):
         try:
             rows += fn(log)
         except Exception as e:
@@ -138,6 +176,8 @@ def wanted(r):
         return False
     if r["agg_last"]:
         return r["agg_last"] >= today
+    if r.get("recent"):          # newest entries of a list without a date; the official notice decides
+        return True
     return bool(r["posted"] and (today - r["posted"]).days <= config.WINDOW_DAYS)
 
 
