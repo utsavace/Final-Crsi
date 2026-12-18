@@ -193,10 +193,10 @@ def recruitment_pages(home_doc, site, limit=6):
     return out[:limit]
 
 
-def _effective_title(title, ctx, is_pdf=False):
-    v = classify.title_verdict(title)
+def _effective_title(title, ctx, is_pdf=False, url=""):
+    v = classify.title_verdict(title, url)
     if (v == "generic" or (is_pdf and v == "listing")) and ctx and len(ctx) > len(title) + 8:
-        return docs.clean(ctx)[:300], classify.title_verdict(ctx)
+        return docs.clean(ctx)[:300], classify.title_verdict(ctx, url)
     return title, v
 
 
@@ -206,7 +206,9 @@ def candidates_from_page(doc, org, site, group, seen, out, queue_pages, depth):
         if u in seen:
             continue
         is_pdf = u.lower().split("?")[0].endswith(".pdf")
-        t, verdict = _effective_title(title, ctx, is_pdf)
+        if classify.url_not_ad(u):
+            continue                     # a website section (course, department, achievement ...), not a notice
+        t, verdict = _effective_title(title, ctx, is_pdf, u)
         if verdict in ("not_ad",):
             continue
         if verdict == "listing" and not is_pdf:

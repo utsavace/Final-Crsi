@@ -149,15 +149,81 @@ ORGLIKE = re.compile(r"institute|council|university|ministry|government|govt|dep
                      r"\b(?:kb|mb)\b|category|publication", re.I)
 
 
+# Website noise around a link title: icon names, "Post Date: ... |", sizes, "View", "DOWNLOAD"
+_ICONS = r"calendar_month|calendar_today|event_note|arrow_forward(?:_ios)?|arrow_right_alt|chevron_right|" \
+         r"picture_as_pdf|file_download|open_in_new|visibility|description|campaign|new_releases"
+_MON = r"jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec"
+NOISE = [
+    re.compile(r"\b(?:" + _ICONS + r")\b", re.I),
+    re.compile(r"^\s*(?:post(?:ed)?\s*(?:date|on)|date|dated|upload(?:ed)?\s*(?:date|on))\s*[:\-]?\s*"
+               r"\d{1,2}[./-]\d{1,2}[./-]\d{2,4}\s*[|:\-–]?\s*", re.I),
+    re.compile(r"^\s*\d{1,2}\s*(?:" + _MON + r")[a-z]*\.?,?\s*(?:\d{4})?\s*[|:\-–]?\s*(?=\D)", re.I),
+    re.compile(r"^\s*(?:" + _MON + r")[a-z]*\.?\s*\d{1,2},?\s*\d{4}\s*[|:\-–]?\s*", re.I),
+    re.compile(r"^\s*\d{1,3}\s*[|.)\-]?\s+(?=[A-Za-z\u0900-\u097F])"),
+    re.compile(r"\(\s*[\d.]+\s*(?:kb|mb)\s*\)|\(\s*opens\s*in\s*(?:a\s*)?new\s*(?:window|tab)\s*\)|"
+               r"\(\s*(?:hindi|english)\s*\)", re.I),
+    re.compile(r"(?:\s*\b(?:view\s*details?|view|download|click\s*here|read\s*more|new)\b\s*)+$", re.I),
+    re.compile(r"\s*posted\s*on\s*:?.*$", re.I),
+]
+APP_FORM_PREFIX = re.compile(r"^(?:download\s*)?(?:the\s*)?(?:prescribed\s*)?(?:advertisement\s*(?:&|and)\s*)?"
+                             r"applica?tion\s*(?:format|form|proforma)s?\b\s*(?:for\s*(?:the\s*)?(?:direct\s*recruitment\s*"
+                             r"(?:of|to)\s*)?(?:posts?\s*of\s*)?)?", re.I)
+# Text that is never a post name (sentence pieces, help text, form labels)
+BAD_POST = re.compile(r"contact\s*support|^applica?tion\s*(?:form|format)s?$|^user\s*manual|"
+                      r"^(?:advertisement|advt\.?)\s*(?:&|and)?\s*(?:application\s*form)?$|"
+                      r"^(?:recruitment|walk[\s-]*in)\s*(?:notice|notification|advertisement)?\s*$|portal$", re.I)
+_LOWER_START = re.compile(r"[a-z]")       # a sentence piece ("vacancies earmarked", "number if you need ...")
+_TAIL = re.compile(r"\s+(?:shall|will|is|are|was|were|has|have|may|on|for|in|at|with|under)(?:\s+be)?\s*$", re.I)
+
+
+def clean_title(t):
+    """Link text without website noise: 'calendar_month December 16, 2026 RECRUITMENT NOTICE ...' ->
+    'RECRUITMENT NOTICE ...'; 'Post Date: 14/12/2026 | Walk-In ...' -> 'Walk-In ...'."""
+    t = clean(t or "")
+    for _ in range(2):
+        for rx in NOISE:
+            t = rx.sub(" ", t).strip(" |:-–,")
+        t = clean(t)
+    m = re.match(r"^(?:advertisement|advt\.?)\s*no\.?\s*(\d{1,4})\s*(?:/|of|year)?\s*(20\d\d)\b", t, re.I)
+    if m:
+        return f"Advertisement No. {m.group(1)}/{m.group(2)}"
+    return t
+
+
+def bad_post(v):
+    """True when a post name is junk (used again on remembered rows)."""
+    v = clean(v or "")
+    return not v or bool(BAD_POST.search(v)) or bool(_LOWER_START.match(v)) or bool(re.search(r"\b(?:" + _ICONS + r")\b", v))
+
+
 def _ok_post(v):
     v = clean(v).strip(" :-–,\"'“”|")
-    if 3 <= len(v) <= 100 and not JUNK.search(v) and not GENERIC.match(v) and not ORGLIKE.search(v):
+    v = _TAIL.sub("", v).strip(" :-–,")
+    if 3 <= len(v) <= 100 and not JUNK.search(v) and not GENERIC.match(v) and not ORGLIKE.search(v) \
+            and not bad_post(v):
         return v
     return None
 
 
-def post_name(title, text):
-    t = clean(norm(title))
+def _from_ctx(ctx, title):
+    """Post name from the text around the link (table row / list item), e.g.
+    '1 | Young Professional-I | 12-12-2026 | Advertisement & Application Form (Hindi)'."""
+    if not ctx:
+        return None
+    rest = clean(ctx).replace(clean(title or ""), " | ")
+    for m in (p.search(rest) for p in _TP[:2]):
+        if m and _ok_post(m.group(1)) and POST_WORD.search(m.group(1)):
+            return _ok_post(m.group(1))
+    for part in re.split(r"\s*\|\s*|\n", rest):
+        v = _ok_post(clean_title(part))
+        if v and POST_WORD.search(v) and len(v) <= 90 and not re.search(r"\d{4}|@|www|http", v):
+            return v
+    return None
+
+
+def post_name(title, text, ctx=""):
+    t = clean_title(norm(title))
+    t = APP_FORM_PREFIX.sub("", t).strip(" :-–,.") or t
     for p in _TP:
         m = p.search(t)
         if m and _ok_post(m.group(1)):
@@ -165,8 +231,14 @@ def post_name(title, text):
     if t and not GENERIC.match(t) and len(t) >= 8 and not re.search(r"\(\s*[\d.]+\s*(?:kb|mb)\s*\)", t, re.I):
         short = PREFIX.sub("", t).strip(" :-–,.")
         short = re.split(r"\s*/?\s*(?:advt\.?|advertisement)\s*no\b", short, flags=re.I)[0].strip(" /:-–,.")
-        if (POST_WORD.search(short) or re.search(r"positions?|posts?|vacanc", short, re.I)) and len(short) <= 120:
+        # "temporary position of Young Professional" -> "Young Professional"
+        short = re.sub(r"^(?:[a-z]+\s+){0,3}(?:posts?|positions?)\s+of\s+", "", short).strip(" :-–,.")
+        if (POST_WORD.search(short) or re.search(r"positions?|posts?|vacanc", short, re.I)) and len(short) <= 120 \
+                and not bad_post(short):
             return short
+    v = _from_ctx(ctx, title)
+    if v:
+        return v
     raw = norm(text)[:4000]
     body = clean(raw)
     for p, src in ((_TP[0], body), (_TP[1], body), (_TP[2], raw)):
@@ -178,4 +250,8 @@ def post_name(title, text):
         v = _ok_post(line)
         if v and POST_WORD.search(v) and len(v) <= 80 and not re.search(r"\d{4}|@|www|http", v):
             return v
-    return t[:120] if t else None
+    # nothing better: the advertisement's own title, cleaned
+    if t and not bad_post(t):
+        return t[:120]
+    v = clean_title(ctx)[:120] if ctx else ""
+    return v if v and not bad_post(v) else (t[:120] if t else clean(title or "")[:120] or None)

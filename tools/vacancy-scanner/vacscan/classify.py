@@ -28,6 +28,53 @@ TITLE_NOT_AD = re.compile(
     r"चयन\s*सूची|चयनित|अंतिम\s*चयन|मेधा\s*सूची|शुद्धि\s*पत्र|स्थगित|प्रवेश|अभिलेख\s*सत्यापन|"
     r"कट\s*ऑफ|पात्र\s*/?\s*अपात्र|अपात्र", re.I)
 
+# Never a job, even when the title also says "last date extended" (checked before EXTENSION)
+NON_JOB = re.compile(
+    r"convocation|affiliation|exam(?:ination)?\s*forms?\b|\bquiz\b|course\s*selection|"
+    r"assignments?\s*(?:and|&)\s*project\s*submission|submission\s*of\s*assignments?|answer\s*scripts?|"
+    r"nomenclature|meeting\s*of\s*the|secured\s*(?:the\s*)?(?:[\w-]+\s*){0,3}(?:position|rank|place|prize)|"
+    r"congratulat|empanelment\s*of\s*(?:firms|suppliers|vendors|agencies|hospitals|labs?|laborator)|"
+    r"(?:free\s*)?coaching\s*(?:of|for|scheme|programme|program|classes)|free\s*coaching|user\s*manual|"
+    r"admissions?\s*(?:open|notice|notification|20\d\d)|\w*fest\s*20\d\d|hackathon|olympiad", re.I)
+
+# Website labels that are not adverts unless the title also says recruitment/vacancy/advt
+# (university menus: "Executive Council", "B.Sc (MEDICAL)", "Civil Engineering", "Registrar Profile")
+NON_JOB_SOFT = re.compile(
+    r"executive\s*council|academic\s*council|board\s*of\s*(?:management|governors?)|governing\s*(?:body|council)|"
+    r"\bprofile\b|\bcitation|composition\s*of|deans?\s*(?:&|and)\s*directors|\blist\b|"
+    r"^(?:b|m)\.?\s*(?:sc|tech|a|com|ed|pharm|phil|e|des|arch|ba|lib)\b\.?|^ph\.?\s*d\.?\s*in\b", re.I)
+# a department name alone ("Civil Engineering"), unless it also names a post
+DEPT_NAME = re.compile(r"^(?:department\s*of\s*)?[a-z&,\s]{0,45}(?:engineering|sciences|studies)\s*$", re.I)
+
+# A bare application form/format link: the advert itself is a separate link
+APP_FORM = re.compile(r"^(?:download\s*)?(?:the\s*)?(?:prescribed\s*)?applica?tion\s*(?:form|format|proforma)\b", re.I)
+_AD_WORDS = re.compile(r"advertis|advt|notification|notice|विज्ञापन", re.I)
+
+# Link targets that are website sections, never a single advertisement
+NOT_AD_URL = re.compile(
+    r"/(?:departments?|dept|institutes?|schools?|courses?|programmes?|phd|achievements?|gallery|alumni|"
+    r"admissions?|events?|news-?events?)/|/(?:executive-council|warden-list|composition-of-trust)\b|"
+    r"-profile/?$|/citation-of-|/chemfest|user%20manual|user_manual|user-manual", re.I)
+
+
+def is_file(url):
+    return bool(re.search(r"\.(?:pdf|docx?|jpe?g|png|xlsx?)$", (url or "").lower().split("?")[0].split("#")[0]))
+
+
+def url_not_ad(url):
+    from urllib.parse import urlparse
+    try:
+        p = urlparse(url)
+    except ValueError:
+        return False
+    path = p.path + ("?" + p.query if p.query else "")
+    if is_file(url):
+        return False                 # a notice file (pdf/doc/image) can sit in any folder, even /events/
+    if re.search(r"recruit|vacanc|career|\bjobs?\b|advt|advertis", path, re.I):
+        return False
+    return bool(NOT_AD_URL.search(path))
+
+
 # corrigendum/extension notices are kept when they extend a last date
 EXTENSION = re.compile(r"(?:last\s*date|date).{0,40}extend|extension\s*of\s*(?:the\s*)?last\s*date|"
                        r"अंतिम\s*तिथि.{0,30}(?:विस्तार|बढ़ा)|तिथि\s*विस्तार", re.I)
@@ -50,7 +97,7 @@ GENERIC = re.compile(
 TITLE_AD = re.compile(
     r"recruit|vacanc|applications?\s*(?:are\s*)?invited|invit\w*\s*applications|walk[\s-]*in|advertis|advt|"
     r"employment\s*notice|rolling|posts?\s*of|engagement\s*of|appointment\s*(?:of|to|for)|hiring|opening|"
-    r"positions?|विज्ञापन|भर्ती|रिक्त|आवेदन\s*आमंत्रित|नियुक्ति|पद", re.I)
+    r"\bpositions?|विज्ञापन|भर्ती|रिक्त|आवेदन\s*आमंत्रित|नियुक्ति|पद", re.I)
 POST_WORD = re.compile(
     r"professor|lecturer|teacher|faculty|officer|engineer|assistant|associate|fellow|\bjrf\b|\bsrf\b|"
     r"consultant|technician|clerk|\bldc\b|\budc\b|\bmts\b|steno|nurse|resident|scientist|director|registrar|"
@@ -80,11 +127,22 @@ _BA = [re.compile(p, re.I) for p in BODY_AD]
 _BN = [re.compile(p, re.I) for p in BODY_NOT]
 
 
-def title_verdict(title):
-    """'not_ad' | 'listing' | 'ad' | 'maybe' | 'generic' for a link title."""
+def title_verdict(title, url=""):
+    """'not_ad' | 'listing' | 'ad' | 'maybe' | 'generic' | 'extension' for a link title.
+    url (optional): the website-label rules (NON_JOB_SOFT, DEPT_NAME) are skipped for notice files,
+    whose link text is often just a department name."""
     t = norm(title).strip()
     if not t:
         return "generic"
+    if NON_JOB.search(t):
+        return "not_ad"
+    if APP_FORM.search(t) and not _AD_WORDS.search(t):
+        return "not_ad"
+    soft = not (url and is_file(url))
+    if soft and NON_JOB_SOFT.search(t) and not TITLE_AD.search(t):
+        return "not_ad"
+    if soft and DEPT_NAME.search(t) and not TITLE_AD.search(t) and not POST_WORD.search(re.sub(r"engineering", "", t, flags=re.I)):
+        return "not_ad"
     if EXTENSION.search(t):
         return "extension"
     if TITLE_NOT_AD.search(t):

@@ -78,5 +78,33 @@ _html2 = ("<div class='news'><h5>RECRUITMENT</h5><div><img src='new.gif'><a href
           "posts of Scientist-C</a><br><span>Last Date 30-Dec-2026</span></div>" + "<p>" + "x " * 400 + "</p></div>")
 _ctx2 = discover._row_context(BeautifulSoup(_html2, "html.parser").find("a"))
 check("news box: last date after the link", dates.last_date(_ctx2)[0], D(2026, 12, 30))
+
+# junk "posts" from university websites (18 Dec): skip non-vacancy links, clean the advert title
+for t, u in [("Executive Council", "https://www.mmumullana.org/executive-council"),
+             ("B.Sc (MEDICAL)", "https://www.mmumullana.org/course/b-sc-medical/"),
+             ("Civil Engineering", "https://www.mmumullana.org/department/civil-engineering/"),
+             ("Application Form", "https://iiitranchi.ac.in/docs/updates/Application_form_271126.pdf"),
+             ("Rescheduling of the Convocation to 5th January, 2027 - Extension of last date", ""),
+             ("Ronak Jain and Arnav Jain secured the first runner-up position", ""),
+             ("Advertisement for Empanelment of Firms/Suppliers for Photography", ""),
+             ("UGC - Online Thirukkural Quiz on MyGov", "")]:
+    check("not an advert: " + t[:40], classify.title_verdict(t, u) == "not_ad" or classify.url_not_ad(u), True)
+for t, u in [("Assistant Professor in Civil Engineering", ""), ("Extension of last date for the post of Clerk", ""),
+             ("Engineering", "https://x.ac.in/Faculty-Position_Nov-2026.pdf"),
+             ("Junior Research Fellow", "https://iitbhu.ac.in/contents/institute/2026/project/jrf.pdf")]:
+    check("still an advert: " + t[:40], classify.title_verdict(t, u) != "not_ad" and not classify.url_not_ad(u), True)
+for t, text, ctx, want in [
+        ("calendar_month December 16, 2026 RECRUITMENT NOTICE FOR CONTRACTUAL APPOINTMENT", "", "",
+         "RECRUITMENT NOTICE FOR CONTRACTUAL APPOINTMENT"),
+        ("ADVERTISEMENT NO.11 YEAR 2026 11 2026 DOWNLOAD", "", "", "Advertisement No. 11/2026"),
+        ("APPLICATION FORM FOR PROFESSOR AND ASSISTANT PROFESSOR", "", "", "PROFESSOR AND ASSISTANT PROFESSOR"),
+        ("Advertisement & Application Form (Hindi) ( 1.21 MB) View", "",
+         "1 | Young Professional-I (Admin) | 12-12-2026 | Advertisement & Application Form (Hindi) ( 1.21 MB) View",
+         "Young Professional-I (Admin)"),
+        ("Download", "intro\nnumber if you need to contact support.\nvacancies earmarked\nProject Assistant\n", "",
+         "Project Assistant")]:
+    check("post name: " + t[:40], extract.post_name(t, text, ctx), want)
+check("bad post", [extract.bad_post(v) for v in ("vacancies earmarked", "Application Form", "Project Assistant")],
+      [True, True, False])
 print("\nall passed" if not fails else f"\n{fails} failed")
 sys.exit(1 if fails else 0)

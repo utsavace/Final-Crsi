@@ -121,6 +121,11 @@ def process(c, max_ocr=None):
     if hit and _time.time() - hit["t"] < RESULT_CACHE_DAYS * 86400:
         if hit["row"] is None:
             return None, hit["why"] + " (remembered)"
+        if not c.trusted_listing and (classify.title_verdict(c.title, c.url) == "not_ad" or classify.url_not_ad(c.url)):
+            return None, "title/link is not a job advert (remembered row dropped by newer rules)"
+        if extract.bad_post(hit["row"].get("Post / Vacancy")) and not c.known.get("post"):
+            hit = None                       # remembered with a junk post name: read the notice again
+    if hit and _time.time() - hit["t"] < RESULT_CACHE_DAYS * 86400:
         row = dict(hit["row"])
         row["_last"], row["_pub"] = _d(hit["last"]), _d(hit["pub"])
         today = config.TODAY
@@ -150,11 +155,13 @@ def process_uncached(c, max_ocr=None):
     """Return (row_dict or None, reason)."""
     today = config.TODAY
     max_ocr = max_ocr or config.OCR_MAX_PAGES
-    verdict = classify.title_verdict(c.title)
+    verdict = classify.title_verdict(c.title, c.url)
     if c.group == "other" and verdict in ("maybe", "generic", "listing"):
         verdict = "ad"            # listed as a recruitment by the job-alert site; the notice text still decides
     if verdict == "not_ad" and not c.trusted_listing:
         return None, "title is not a job advert"
+    if classify.url_not_ad(c.url) and not c.trusted_listing:
+        return None, "link is a website section (course/department/achievement page), not a job advert"
     if c.pub and c.pub < today - dt.timedelta(days=config.SKIP_OLDER_THAN_DAYS) and not c.last:
         return None, f"listing date {dates.fmt(c.pub)} is older than {config.SKIP_OLDER_THAN_DAYS} days"
     if c.last and c.last < today:
@@ -256,7 +263,7 @@ def process_uncached(c, max_ocr=None):
 
     # ---- fields
     k = c.known
-    post = k.get("post") or extract.post_name(c.title, text)
+    post = k.get("post") or extract.post_name(c.title, text, c.ctx)
     row = {
         "Organisation": c.org,
         "Post / Vacancy": docs.clean(post)[:150],
