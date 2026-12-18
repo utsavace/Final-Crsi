@@ -8,3 +8,4 @@ assets/downloads/*.gz
 tools/vacancy-scanner/cache/
 tools/vacancy-scanner/results/
 assets/vacancies/
+__pycache__/
