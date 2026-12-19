@@ -83,6 +83,13 @@ import time as _time
 _RC_LOCK = threading.Lock()
 _RC = None
 RESULT_CACHE_DAYS = 7
+RESULT_CACHE_VERSION = 2          # 2: Status carries " | Deputation"; older remembered rows are read again
+DEPUTATION = re.compile(r"\bon\s*deputation|deputation\s*(?:basis|/|\(|or|including)|through\s*deputation|"
+                        r"by\s*deputation|प्रतिनियुक्ति|absorption\s*basis", re.I)
+
+
+def norm_text(t):
+    return re.sub(r"\s+", " ", t or "")
 
 
 def _rc_path():
@@ -118,6 +125,8 @@ def process(c, max_ocr=None):
     key = c.group + "|" + c.url + "|" + "|".join(c.extra_urls)
     with _RC_LOCK:
         hit = _rc().get(key)
+    if hit and hit["row"] is not None and hit.get("v", 1) < RESULT_CACHE_VERSION:
+        hit = None
     if hit and _time.time() - hit["t"] < RESULT_CACHE_DAYS * 86400:
         if hit["row"] is None:
             return None, hit["why"] + " (remembered)"
@@ -137,7 +146,7 @@ def process(c, max_ocr=None):
     row, why = process_uncached(c, max_ocr)
     if why.startswith(("error", "document unreadable")) or "download failed" in why:
         return row, why                      # do not remember failures; try again next run
-    rec = {"t": _time.time(), "why": why, "row": None, "last": None, "pub": None}
+    rec = {"t": _time.time(), "why": why, "row": None, "last": None, "pub": None, "v": RESULT_CACHE_VERSION}
     if row:
         rec["row"] = {k: v for k, v in row.items() if not k.startswith("_")}
         rec["last"] = row["_last"].isoformat() if row["_last"] else None
@@ -295,6 +304,8 @@ def process_uncached(c, max_ocr=None):
         row["Verified"] = f"Official notice (found via {src})"
         if agg and agg != last:
             row["Status"] += f" | {src} says {dates.fmt(agg)}"
+    if DEPUTATION.search(norm_text(text)[:20000]) and "deputation" not in row["Status"].lower():
+        row["Status"] += " | Deputation"     # notice says the posts are filled on deputation
     if c.trusted_listing:
         row["Link"] = c.url
     if c.group != "other":
