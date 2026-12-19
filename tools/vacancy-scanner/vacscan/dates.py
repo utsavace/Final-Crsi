@@ -153,9 +153,21 @@ def last_date(text):
 WITHIN = re.compile(r"within\s*(\d{1,2})\s*days|(\d{1,2})\s*दिनों?\s*(?:के\s*)?(?:अंदर|भीतर|अन्दर)", re.I)
 
 
+# A period that is not "apply within N days of this notice": hard copy to reach after applying online,
+# or counted from the (unknown) day the advertisement appears in Employment News / Rozgar Samachar.
+WITHIN_NOT = re.compile(r"hard\s*cop|print\s*out|printout|physical\s*copy|should\s*reach|must\s*reach|"
+                        r"after\s*(?:the\s*)?(?:last|closing)\s*date|employment\s*news|rozgar\s*samachar|"
+                        r"employment\s*news\s*paper|employment\s*newspaper|रोजगार\s*समाचार|must\s*be\s*sent|"
+                        r"(?:from|after)\s*(?:the\s*)?(?:date\s*of\s*)?(?:closing|close|final\s*submission|submission|"
+                        r"last\s*date)|हार्ड\s*कॉपी|बंद\s*होने|जमा\s*करने\s*की\s*तारीख|अंतिम\s*तिथि\s*(?:के\s*)?(?:बाद|से)", re.I)
+
+
 def within_days(text):
-    m = WITHIN.search(norm(text))
-    if m:
+    t = norm(text)
+    for m in WITHIN.finditer(t):
+        around = t[max(0, m.start() - 160): m.end() + 120]
+        if WITHIN_NOT.search(around):
+            continue
         return int(m.group(1) or m.group(2))
     return None
 

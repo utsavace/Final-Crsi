@@ -312,7 +312,8 @@ def posts_from_text(text, max_len=140):
     for m in _POST_IN_TABLE.finditer(t):
         serial, v = m.group(1), clean(m.group(2)).strip(" -–")
         v = re.sub(r"\s+", " ", v)
-        k = v.lower()
+        v = re.sub(r"\s*\b(?:grade|gr\.?)\s*[-–]?\s*(?=(?:i{1,3}|iv|[1-3])\b)", " Grade-", v, flags=re.I)
+        k = re.sub(r"[\s\-–]", "", v.lower())
         if (_BARE_NOUN.match(v) and not serial) or k in seen or len(v) > 60:
             continue
         # sentence words ("the post of assistant ...") are not table cells

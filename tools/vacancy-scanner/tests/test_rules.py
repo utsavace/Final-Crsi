@@ -130,5 +130,9 @@ check("posts from notice 3", extract.posts_from_text(
     "Advertisement for Faculty Positions\nPost | Pay Level | Number\nProfessor | Level 14A | 2\n"
     "Associate Professor | Level 13A2 | 3\nAssistant Professor (Grade-I) | Level 12 | 5\nTerms and Conditions\nRegistrar"),
     "Professor, Associate Professor and Assistant Professor")
+check("within days", dates.within_days("apply within 30 days of this advertisement"), 30)
+check("within days: hard copy / employment news", dates.within_days(
+    "Last date for online submission is 21 days from the date of publication of advertisement employment newspaper. "
+    "The hard copy of the applications should reach the Institute within 07 days from the date of last date."), None)
 print("\nall passed" if not fails else f"\n{fails} failed")
 sys.exit(1 if fails else 0)
