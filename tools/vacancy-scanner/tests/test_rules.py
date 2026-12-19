@@ -106,5 +106,29 @@ for t, text, ctx, want in [
     check("post name: " + t[:40], extract.post_name(t, text, ctx), want)
 check("bad post", [extract.bad_post(v) for v in ("vacancies earmarked", "Application Form", "Project Assistant")],
       [True, True, False])
+
+# generic link titles -> post names from the notice's table (IIIT Kota / IIIT Lucknow, Dec 2026)
+check("generic titles", [extract.is_generic_post(v) for v in (
+    "Non-Faculty Advertisement", "Faculty Recruitment", "Non-Teaching Positions", "FACULTY POSITIONS",
+    "Faculty Advertisement 2026", "Recruitment Notice", "FACULTY POSITIONS AT NIT MEGHALAYA",
+    "Assistant Registrar", "Recruitment of Library Trainee", "Employment Assistant – 40 Posts")],
+    [True, True, True, True, True, True, True, False, False, False])
+check("underscore title", extract.clean_title("_Non Faculty Recruitment"), "Non Faculty Recruitment")
+_LKO = ("Indian Institute of Information Technology Lucknow\nAdvertisement No. IIITL/Rectt/NT/2026/01\n"
+        "Applications are invited for the following non-teaching posts:\nS.No. Name of the Post Pay Level UR OBC Total\n"
+        "1 Registrar Level-14 01 01\n2 Deputy Registrar Level-12 01 01 02\n3 Assistant Registrar Level-10 02 01 03\n"
+        "4 Junior Superintendent Level-6 01 01 02\n5 Junior Engineer (Civil) Level-6 01 01\n"
+        "6 Junior Engineer (Electrical) Level-6 01 01\n7 Junior Assistant Level-3 02 01 01 04\n8 Junior Technician Level-3 01 01\n"
+        "Total 15\nGeneral Instructions\n1. The Assistant Registrar shall report to the Registrar.\n"
+        "उप कुलसचिव (का) / Deputy Registrar(Off.)\nIIIT Lucknow")
+check("posts from notice", "Assistant Registrar" in (extract.posts_from_text(_LKO) or ""), True)
+check("posts from notice 2", extract.posts_from_text(
+    "Recruitment Notice\nThe institute invites applications for the following posts.\nSl. No.\tPost\tNo. of Posts\n"
+    "1.\tAssistant Registrar\t1\n2.\tJunior Assistant\t2\nHow to apply\nDeputy Registrar (Estt.)"),
+    "Assistant Registrar and Junior Assistant")
+check("posts from notice 3", extract.posts_from_text(
+    "Advertisement for Faculty Positions\nPost | Pay Level | Number\nProfessor | Level 14A | 2\n"
+    "Associate Professor | Level 13A2 | 3\nAssistant Professor (Grade-I) | Level 12 | 5\nTerms and Conditions\nRegistrar"),
+    "Professor, Associate Professor and Assistant Professor")
 print("\nall passed" if not fails else f"\n{fails} failed")
 sys.exit(1 if fails else 0)

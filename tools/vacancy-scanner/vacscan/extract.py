@@ -179,7 +179,7 @@ _TAIL = re.compile(r"\s+(?:shall|will|is|are|was|were|has|have|may|on|for|in|at|
 def clean_title(t):
     """Link text without website noise: 'calendar_month December 16, 2026 RECRUITMENT NOTICE ...' ->
     'RECRUITMENT NOTICE ...'; 'Post Date: 14/12/2026 | Walk-In ...' -> 'Walk-In ...'."""
-    t = clean(t or "")
+    t = clean(t or "").lstrip("_*#•·▪►» ").strip()
     for _ in range(2):
         for rx in NOISE:
             t = rx.sub(" ", t).strip(" |:-–,")
@@ -255,3 +255,88 @@ def post_name(title, text, ctx=""):
         return t[:120]
     v = clean_title(ctx)[:120] if ctx else ""
     return v if v and not bad_post(v) else (t[:120] if t else clean(title or "")[:120] or None)
+
+
+# ---------------------------------------------------------------- post list from the notice
+# A link title that says only what kind of advertisement it is, not which posts:
+# "Non-Faculty Advertisement", "_Faculty Recruitment", "Non-Teaching Positions", "Recruitment Notice 2026" ...
+GENERIC_POST = re.compile(
+    r"^(?:(?:advertisement|advt\.?|notification|notice|recruitment|employment|corrigendum)\s*(?:no\.?)?\s*[\d/.\-]*\s*)?"
+    r"(?:(?:for|of|regarding)\s*)?(?:the\s*)?(?:recruitment\s*(?:of|for|to)\s*)?"
+    r"(?:(?:regular|contractual|temporary|direct|various|ad[\s-]*hoc)\s*)?"
+    r"(?:(?:non[\s-]*)?(?:faculty|teaching|academic|technical|administrative|ministerial)(?:\s*(?:&|and|/)\s*"
+    r"(?:non[\s-]*)?(?:faculty|teaching|academic|technical|administrative))?\s*(?:staff\s*)?)?"
+    r"(?:recruitment|advertisement|advt\.?|positions?|posts?|vacanc(?:y|ies)|notice|notification|openings?|jobs?|"
+    r"rolling\s*advertisement)?"
+    r"(?:\s*(?:notice|notification|advertisement|drive))?"
+    r"(?:\s*(?:at|in)\s+[\w\s.&()-]{2,40})?"
+    r"\s*[-–:]?\s*(?:(?:no\.?\s*)?[\d/.\-]+|20\d\d(?:\s*-\s*\d{2,4})?|\(.*?\))?\s*(?:new|pdf|download)?\s*$", re.I)
+
+_TITLE_HEAD = (r"(?:(?:senior|junior|deputy|assistant|associate|principal|chief|additional|joint|technical|library|medical|"
+               r"executive|section|superintending|sports|hindi|security|estate|system|systems|scientific|staff|lab|"
+               r"laboratory|administrative|accounts|finance|personal|private|store|stores|hostel|office|public\s*relations|"
+               r"training\s*(?:and|&)\s*placement|placement|internal\s*audit|audit|legal|research|project|nursing|"
+               r"multi[\s-]*tasking|lower\s*division|upper\s*division|works|physical\s*education)\s+){0,3}")
+_TITLE_NOUN = (r"(?:registrar|professor|assistant|engineer|officer|librarian|superintendent|technician|accountant|"
+               r"analyst|programmer|director|manager|secretary|nurse|pharmacist|attendant|clerk|stenographer|steno|"
+               r"driver|scientist|executive|controller|warden|coordinator|instructor|lecturer|consultant|fellow|operator|"
+               r"inspector|draughtsman|caretaker|physiotherapist|counsell?or|staff)")
+_POST_IN_TABLE = re.compile(
+    r"(?:^|\n|\|)\s*(\d{1,2}\s*[.)|-]?\s+|[ivx]{1,4}[.)]\s+)?"
+    r"(" + _TITLE_HEAD + _TITLE_NOUN + r"(?:\s*(?:grade|gr\.?)\s*[-–]?\s*(?:i{1,3}|iv|[1-3])\b|\s*[-–]\s*(?:i{1,3}|iv|[1-3])\b)?"
+    r"(?:\s*\((?:civil|electrical|mechanical|electronics|it|computer[\w\s]*|cse|ece|ee|me|ce|sg|ss|ug|pg|hindi|"
+    r"library|lab|sports|estate)\))?)"
+    r"(?=\s*(?:\||\n|\(|$|\d|level|pay|ur\b|gen\b|-|–|:|\*))", re.I)
+_BARE_NOUN = re.compile(r"^(?:assistant|engineer|officer|director|manager|executive|secretary|staff|operator|fellow|"
+                        r"consultant|controller|coordinator|registrar|instructor)$", re.I)
+_TEXT_END = re.compile(r"general\s*(?:instructions|conditions)|terms\s*(?:and|&)\s*conditions|how\s*to\s*apply|"
+                       r"important\s*instructions|instructions\s*(?:to|for)\s*(?:the\s*)?(?:candidates|applicants)", re.I)
+
+
+def is_generic_post(v):
+    v = clean(v or "").strip(" _-–:|")
+    return not v or bool(GENERIC_POST.match(v)) or bool(BAD_POST.search(v))
+
+
+def posts_from_text(text, max_len=140):
+    """Names of the posts in a notice's table: 'Assistant Registrar, Junior Assistant and More'.
+    Only the part before the general instructions is read, so the signing officer
+    ('Deputy Registrar (Admn.)' at the end) is not taken for a post."""
+    t = (text or "")[:40000]
+    m = _TEXT_END.search(t, min(300, len(t) // 3))
+    if m:
+        t = t[:m.start()]
+    else:
+        t = t[:max(800, int(len(t) * 0.6))]
+    names, seen = [], set()
+    for m in _POST_IN_TABLE.finditer(t):
+        serial, v = m.group(1), clean(m.group(2)).strip(" -–")
+        v = re.sub(r"\s+", " ", v)
+        k = v.lower()
+        if (_BARE_NOUN.match(v) and not serial) or k in seen or len(v) > 60:
+            continue
+        # sentence words ("the post of assistant ...") are not table cells
+        line_start = t.rfind("\n", 0, m.start(1)) + 1
+        before = t[line_start:m.start(2)]
+        if re.search(r"[a-z]{3,}\s*$", before, re.I) and not re.search(r"\b(?:post|name\s*of\s*(?:the\s*)?post)\s*[:\-]?\s*$", before, re.I):
+            continue
+        if re.match(r"\s*\(\s*(?:estt|establishment|admn|adm|admin|off|acad|rectt|recruitment|a\s*&\s*e|p\s*&\s*d|gad|hr|"
+                    r"i/c|in[\s-]*charge)\b", t[m.end(2):], re.I) or re.search(r"/\s*$", before):
+            continue                          # the officer signing the notice, not a post
+        seen.add(k)
+        names.append(v.title() if v.isupper() or v.islower() else v)
+    if not names:
+        return None
+    if len(names) == 1:
+        return names[0]
+    if len(names) == 2:
+        return f"{names[0]} and {names[1]}"
+    full = ", ".join(names[:-1]) + " and " + names[-1]
+    if len(full) <= max_len:
+        return full
+    out = names[0]
+    for n in names[1:]:                   # as many names as fit, so site search still finds them
+        if len(out) + len(n) + 11 > max_len:
+            break
+        out += ", " + n
+    return out + " and More"

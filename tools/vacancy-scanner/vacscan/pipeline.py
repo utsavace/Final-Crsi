@@ -132,7 +132,8 @@ def process(c, max_ocr=None):
             return None, hit["why"] + " (remembered)"
         if not c.trusted_listing and (classify.title_verdict(c.title, c.url) == "not_ad" or classify.url_not_ad(c.url)):
             return None, "title/link is not a job advert (remembered row dropped by newer rules)"
-        if extract.bad_post(hit["row"].get("Post / Vacancy")) and not c.known.get("post"):
+        if (extract.bad_post(hit["row"].get("Post / Vacancy")) or extract.is_generic_post(hit["row"].get("Post / Vacancy"))) \
+                and not c.known.get("post"):
             hit = None                       # remembered with a junk post name: read the notice again
     if hit and _time.time() - hit["t"] < RESULT_CACHE_DAYS * 86400:
         row = dict(hit["row"])
@@ -273,6 +274,10 @@ def process_uncached(c, max_ocr=None):
     # ---- fields
     k = c.known
     post = k.get("post") or extract.post_name(c.title, text, c.ctx)
+    if not k.get("post") and extract.is_generic_post(post) and readable:
+        better = extract.posts_from_text(text)     # "Non-Faculty Advertisement" -> the posts in its table
+        if better:
+            post = better
     row = {
         "Organisation": c.org,
         "Post / Vacancy": docs.clean(post)[:150],
