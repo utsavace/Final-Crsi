@@ -5,7 +5,7 @@ import json
 import os
 
 COLS = ["Organisation", "Post / Vacancy", "Last date", "Type", "Total vacancies", "Eligibility", "Age limit",
-        "Published", "Advt No", "Status", "Confidence", "Verified", "New?", "Link"]
+        "Published", "Advt No", "Status", "Confidence", "Verified", "New?", "Link", "Row type", "Update type", "Parent link"]
 
 
 def write(rows, outdir, name, title, stats):
@@ -15,7 +15,7 @@ def write(rows, outdir, name, title, stats):
         w = csv.writer(f)
         w.writerow(COLS)
         for r in rows:
-            w.writerow([r.get(c, "") for c in COLS])
+            w.writerow([r.get(c, "") or ("Ad" if c == "Row type" else "") for c in COLS])
     data = json.dumps([[str(r.get(c, "")) for c in COLS] for r in rows], ensure_ascii=False)
     page = f"""<!doctype html><html lang="en"><meta charset="utf-8"><title>{html.escape(title)}</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">

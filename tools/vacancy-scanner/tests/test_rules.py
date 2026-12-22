@@ -134,5 +134,19 @@ check("within days", dates.within_days("apply within 30 days of this advertiseme
 check("within days: hard copy / employment news", dates.within_days(
     "Last date for online submission is 21 days from the date of publication of advertisement employment newspaper. "
     "The hard copy of the applications should reach the Institute within 07 days from the date of last date."), None)
+# later notices about a recruitment become update rows (22 Dec)
+check("update kinds", [classify.update_kind(t, ro) for t, ro in [
+    ("Admit Card for the post of Junior Assistant (Advt No. 05/2026)", False),
+    ("Result of Written Test for Assistant Registrar", False),
+    ("B.Sc Semester III Result 2026", False),
+    ("List of shortlisted candidates for the post of Project Associate-I", False),
+    ("Interview schedule for Assistant Professor posts", False),
+    ("Corrigendum to Advertisement No. 12/2026", False),
+    ("Extension of last date for recruitment of Technical Officer", False),
+    ("SSC CGL 2026 Admit Card", True), ("Result", True), ("Result", False),
+    ("Admission list for M.A. Hindi", False), ("Tender for supply of chairs", False),
+    ("Exam date for the post of LDC", False), ("Merit list for admission", False)]],
+    ["Admit Card", "Result", None, "Shortlist", "Interview List", "Corrigendum", "Date Extension",
+     "Admit Card", "Result", None, None, None, "Exam Date", None])
 print("\nall passed" if not fails else f"\n{fails} failed")
 sys.exit(1 if fails else 0)

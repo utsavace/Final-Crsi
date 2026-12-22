@@ -209,8 +209,13 @@ def candidates_from_page(doc, org, site, group, seen, out, queue_pages, depth):
         if classify.url_not_ad(u):
             continue                     # a website section (course, department, achievement ...), not a notice
         t, verdict = _effective_title(title, ctx, is_pdf, u)
-        if verdict in ("not_ad",):
-            continue
+        upd = None
+        if verdict in ("not_ad", "extension"):
+            upd = classify.update_kind(t, recruitment_org(org, group))
+            if verdict == "not_ad" and not upd:
+                continue
+            if verdict == "not_ad" and not is_pdf and not same_org(u, site):
+                continue
         if verdict == "listing" and not is_pdf:
             if depth > 0 and same_org(u, site) and not NAV_BAD.search(u):
                 queue_pages.append((u, depth - 1))
@@ -228,7 +233,18 @@ def candidates_from_page(doc, org, site, group, seen, out, queue_pages, depth):
         if newest and newest < cutoff:
             continue
         seen.add(u)
-        out.append(Candidate(org=org, site=site, title=t, url=u, ctx=ctx, group=group, source_page=doc.final_url))
+        out.append(Candidate(org=org, site=site, title=t, url=u, ctx=ctx, group=group, source_page=doc.final_url,
+                             known={"update": upd} if upd else {}))
+
+
+MAX_UPDATES = 25
+_RECRUIT_ORG = re.compile(r"commission|board|selection|recruitment|police|\bpsc\b|\bssc\b|\brrb\b|\brrc\b|\bibps\b|"
+                          r"chayan|aayog|vyapam|आयोग|बोर्ड|upsc|dsssb|hssc|bssc|jssc|osssc|uksssc|upsssc|rssb|esb|tnusrb|"
+                          r"slprb|tgprb|csbc|bpssc|kea|nta|army|navy|air\s*force|coast\s*guard|crpf|bsf|cisf|itbp|ssb", re.I)
+
+
+def recruitment_org(org, group=""):
+    return group == "psc" or bool(_RECRUIT_ORG.search(org or ""))
 
 
 HOME_ALTS = ("index.php", "index.aspx", "Home.aspx", "index.jsp", "home.php", "index.htm")
@@ -310,4 +326,7 @@ def discover(org, site, group="central", start_urls=None, max_pages=8, max_candi
         log.append(f"    page{' (browser)' if d.rendered else ''}: {u} -> {len(cands) - n0} notice links")
     if not home.ok and not cands:
         return [], "unreachable"
-    return cands[:max_candidates], "ok"
+    # update notices (admit card, result ...) have their own cap, so they never crowd out new advertisements
+    ads = [c for c in cands if not c.known.get("update")]
+    ups = [c for c in cands if c.known.get("update")]
+    return ads[:max_candidates] + ups[:MAX_UPDATES], "ok"

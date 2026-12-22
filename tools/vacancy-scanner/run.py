@@ -120,6 +120,13 @@ def dedupe(rows):
     rows = sorted(rows, key=lambda r: (r.get("_last") is None, r.get("Eligibility") == "See notice"))
     for r in rows:
         keys = [("u", r["Link"].lower().rstrip("/"))]
+        if r.get("Row type") == "Update":   # an update notice shares the ad's advt no; dedupe it only by link/title
+            keys = [("uu", r["Link"].lower().rstrip("/")), ("up", r["Organisation"], r["Post / Vacancy"].lower()[:80])]
+            if any(k in seen for k in keys):
+                continue
+            seen.update(keys)
+            out.append(r)
+            continue
         if r.get("Advt No"):
             keys.append(("a", r["Organisation"], re.sub(r"[^a-z0-9]", "", r["Advt No"].lower())))
         keys.append(("p", r["Organisation"], r["Post / Vacancy"].lower()[:60], r["Last date"]))
@@ -208,8 +215,9 @@ def run_group(group, jobs, workers, max_ocr, title):
     if group == "other":
         mark_known(rows)
     today = config.TODAY.isoformat()
-    stats = (f"Scan date {config.TODAY:%d-%m-%Y} | {len(rows)} vacancies (open, or published in the last "
-             f"{config.WINDOW_DAYS} days) | {sum(r['New?'] == 'NEW' for r in rows)} new | sites reached "
+    n_upd = sum(r.get("Row type") == "Update" for r in rows)
+    stats = (f"Scan date {config.TODAY:%d-%m-%Y} | {len(rows) - n_upd} vacancies (open, or published in the last "
+             f"{config.WINDOW_DAYS} days) | {n_upd} updates (admit card, result ...) | {sum(r['New?'] == 'NEW' for r in rows)} new | sites reached "
              f"{reached}/{len(jobs)} | {docs.ocr_status()} | browser {'on' if fetch.browser_available() else 'off'}")
     base = report.write(rows, config.RESULTS, f"{group}_{today}", title, stats)
     shutil.copy(base + ".html", os.path.join(config.RESULTS, f"latest_{group}.html"))

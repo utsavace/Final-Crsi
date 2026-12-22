@@ -164,3 +164,59 @@ def body_verdict(text):
     neg = [p.pattern for p in _BN if p.search(t[:6000])]
     ok = len(pos) >= 4 and len(neg) * 2 <= len(pos)
     return ok, f"ad-signals {len(pos)}, non-ad signals {len(neg)}"
+
+
+# ---------------------------------------------------------------- updates on a recruitment
+# Later notices about a recruitment (admit card, result, shortlist, interview, answer key, corrigendum ...).
+# They are not new vacancies, but the website shows them on the page of the advertisement they belong to.
+# (kind, pattern), first match wins
+UPDATE_KINDS = [
+    ("Date Extension", r"(?:last\s*date|date).{0,40}extend|extension\s*of\s*(?:the\s*)?(?:last\s*)?date|"
+                      r"अंतिम\s*तिथि.{0,30}(?:विस्तार|बढ़ा)|तिथि\s*विस्तार"),
+    ("Cancelled", r"\bcancell?(?:ed|ation)\b|\bwithdrawn?\b|withdrawal|निरस्त|रद्द"),
+    ("Exam Date", r"postpone|reschedul|स्थगित"),
+    ("Corrigendum", r"corrigendum|addendum|शुद्धि\s*पत्र"),
+    ("Admit Card", r"admit\s*card|hall\s*ticket|call\s*letter|e-?admit|प्रवेश\s*पत्र"),
+    ("Answer Key", r"answer\s*key|key\s*answer|provisional\s*answer|उत्तर\s*[-]?\s*कुंजी"),
+    ("Result", r"\bresults?\b|final\s*selection|selected\s*candidates|selection\s*list|select\s*list|merit\s*list|"
+               r"wait[\s-]*list|score\s*card|marks|cut[\s-]*off|परिणाम|परीक्षाफल|चयन\s*सूची|चयनित|अंतिम\s*चयन|"
+               r"मेधा\s*सूची|कट\s*ऑफ"),
+    ("Shortlist", r"short[\s-]*list|list\s*of\s*(?:candidates|applicants|provisionally|eligible|ineligible|qualified|"
+                  r"shortlisted|rejected)|(?:in)?eligib(?:le|ility)\s*(?:list|status)|(?:eligible|ineligible|"
+                  r"not[\s-]*eligible)\s*(?:and|&|/)\s*(?:in|not)|provisional(?:ly)?\s*(?:list|eligible|short)|"
+                  r"rejected|rejection|scrutiny|पात्र\s*/?\s*अपात्र|अपात्र"),
+    ("Interview List", r"interview\s*(?:schedule|letter|date|programme|notice|list)|schedule\s*of\s*interview|"
+                       r"date\s*of\s*interview|साक्षात्कार"),
+    ("Exam Date", r"(?:written|skill|typing|computer\s*based|physical|trade)\s*test|exam(?:ination)?\s*(?:schedule|date|"
+                  r"city|centre|center)|schedule\s*of\s*(?:test|exam)|date\s*of\s*(?:exam|test)|परीक्षा\s*(?:कार्यक्रम|तिथि)"),
+    ("Document Verification", r"document\s*verification|\bdv\b|अभिलेख\s*सत्यापन"),
+]
+_UPD = [(k, re.compile(p, re.I)) for k, p in UPDATE_KINDS]
+# student / campus notices with the same words (semester results, admission lists, scholarship ...)
+UPDATE_STUDENT = re.compile(
+    r"semester|\bsem\b|\bb\.?\s?(?:a|sc|com|tech|ed|pharm|e|arch|des|voc|lib)\b\.?|\bm\.?\s?(?:a|sc|com|tech|ed|pharm|phil|"
+    r"e|arch|des|ba|ca|lib)\b\.?|\bph\.?\s?d\b.{0,20}(?:admission|entrance|course\s*work|viva|thesis)|\bug\b|\bpg\b|"
+    r"admission|entrance|counsell?ing|scholarship|fellowship\s*award|student|course|class\s*\d|examination\s*form|"
+    r"exam\s*form|supplementary|back\s*paper|revaluation|re-?evaluation|convocation|degree|diploma\s*exam|"
+    r"sports\s*(?:meet|event)|olympiad|quiz|hackathon|tender|quotation|auction|internship|placement|"
+    r"campus|school\s*exam|board\s*exam|\bclass\b|\bnet\b\s*(?:jrf)?\s*result|ugc\s*net|cuet|neet|jee|gate\b|"
+    r"सेमेस्टर|प्रवेश\s*(?:परीक्षा|सूचना|प्रक्रिया)|छात्र|पाठ्यक्रम", re.I)
+# the notice is about a recruitment (a post, an advertisement, a selection)
+UPDATE_RECRUIT = re.compile(
+    r"recruit|advt|advertis|vacanc|\bposts?\b|\bpost\s*of|bharti|भर्ती|\bपद|appointment|engagement|selection|"
+    r"interview|walk[\s-]*in|written\s*test|skill\s*test|\bdv\b|document\s*verification|constable|"
+    r"\b(?:cgl|chsl|mts|gd|ntpc|alp|je|si|asi|ldc|udc|tgt|pgt|prt|sse|ae|aee|apo|aso)\b", re.I)
+
+
+def update_kind(title, recruitment_org=False):
+    """'Admit Card' / 'Result' / ... when the title is a later notice about a recruitment, else None.
+    recruitment_org: a PSC / recruitment board, whose admit cards and results are all about recruitments."""
+    t = norm(title or "").strip()
+    if not t or NON_JOB.search(t) or UPDATE_STUDENT.search(t):
+        return None
+    kind = next((k for k, rx in _UPD if rx.search(t)), None)
+    if not kind:
+        return None
+    if not (recruitment_org or UPDATE_RECRUIT.search(t) or POST_WORD.search(t)):
+        return None
+    return kind

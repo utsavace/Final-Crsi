@@ -83,7 +83,7 @@ import time as _time
 _RC_LOCK = threading.Lock()
 _RC = None
 RESULT_CACHE_DAYS = 7
-RESULT_CACHE_VERSION = 2          # 2: Status carries " | Deputation"; older remembered rows are read again
+RESULT_CACHE_VERSION = 3          # 2: Status " | Deputation"; 3: Row type / Update type columns. Older rows are read again
 DEPUTATION = re.compile(r"\bon\s*deputation|deputation\s*(?:basis|/|\(|or|including)|through\s*deputation|"
                         r"by\s*deputation|प्रतिनियुक्ति|absorption\s*basis", re.I)
 
@@ -130,7 +130,8 @@ def process(c, max_ocr=None):
     if hit and _time.time() - hit["t"] < RESULT_CACHE_DAYS * 86400:
         if hit["row"] is None:
             return None, hit["why"] + " (remembered)"
-        if not c.trusted_listing and (classify.title_verdict(c.title, c.url) == "not_ad" or classify.url_not_ad(c.url)):
+        if not c.trusted_listing and not c.known.get("update") and \
+                (classify.title_verdict(c.title, c.url) == "not_ad" or classify.url_not_ad(c.url)):
             return None, "title/link is not a job advert (remembered row dropped by newer rules)"
         if (extract.bad_post(hit["row"].get("Post / Vacancy")) or extract.is_generic_post(hit["row"].get("Post / Vacancy"))) \
                 and not c.known.get("post"):
@@ -139,6 +140,10 @@ def process(c, max_ocr=None):
         row = dict(hit["row"])
         row["_last"], row["_pub"] = _d(hit["last"]), _d(hit["pub"])
         today = config.TODAY
+        if row.get("Type") == "Update":
+            if not row["_pub"] or (today - row["_pub"]).days > config.WINDOW_DAYS:
+                return None, "update notice now older than the window (remembered)"
+            return row, "kept as update (remembered)"
         if row["_last"] and row["_last"] < today:
             return None, f"closed: last date {dates.fmt(row['_last'])} (remembered)"
         if not row["_last"] and (not row["_pub"] or (today - row["_pub"]).days > config.WINDOW_DAYS):
@@ -168,6 +173,9 @@ def process_uncached(c, max_ocr=None):
     verdict = classify.title_verdict(c.title, c.url)
     if c.group == "other" and verdict in ("maybe", "generic", "listing"):
         verdict = "ad"            # listed as a recruitment by the job-alert site; the notice text still decides
+    upd = c.known.get("update")
+    if verdict == "not_ad" and upd and not c.trusted_listing:
+        return process_update(c, upd)
     if verdict == "not_ad" and not c.trusted_listing:
         return None, "title is not a job advert"
     if classify.url_not_ad(c.url) and not c.trusted_listing:
@@ -311,8 +319,73 @@ def process_uncached(c, max_ocr=None):
             row["Status"] += f" | {src} says {dates.fmt(agg)}"
     if DEPUTATION.search(norm_text(text)[:20000]) and "deputation" not in row["Status"].lower():
         row["Status"] += " | Deputation"     # notice says the posts are filled on deputation
+    if verdict == "extension":
+        row["Row type"], row["Update type"] = "Update", "Date Extension"
     if c.trusted_listing:
         row["Link"] = c.url
     if c.group != "other":
         row["Verified"] = "Official site" if same_org(row["Link"], c.site) else "Linked from official site"
     return row, f"kept: {status}"
+
+
+def process_update(c, kind):
+    """A later notice about a recruitment (admit card, result, shortlist ...): one row with Update = kind.
+    Kept when it is recent (published within the window); the website hangs it on the advertisement's page,
+    matched by organisation + advertisement number or post words."""
+    today = config.TODAY
+    if c.pub and (today - c.pub).days > config.WINDOW_DAYS:
+        return None, f"update notice ({kind}) from {dates.fmt(c.pub)}: older than {config.WINDOW_DAYS} days"
+    fd, exact = dates.from_url(c.url)
+    if fd and exact and (today - fd).days > config.WINDOW_DAYS:
+        return None, f"update notice ({kind}): old file (date {dates.fmt(fd)} in file name)"
+    pub, pub_how = c.pub, ("listing" if c.pub else None)
+    if pub is None:
+        p = dates.publish_from_text(c.title + " " + c.ctx, 400)
+        if p:
+            pub, pub_how = p, "listing text"
+    if pub is None and fd and exact:
+        pub, pub_how = fd, "file name"
+    text, info = ("", {})
+    if pub is None or kind in ("Date Extension", "Corrigendum"):
+        text, info = _read(c.url, 1)               # one page is enough for the date / the advt no
+        if pub is None and text:
+            p = dates.publish_from_text(text)
+            if p:
+                pub, pub_how = p, "notice text"
+        if pub is None and info.get("created"):
+            p = dates.from_pdf_meta(info["created"])
+            if p and p <= today:
+                pub, pub_how = p, "pdf creation date"
+    if pub is None:
+        return None, f"update notice ({kind}) with no date: not shown"
+    if (today - pub).days > config.WINDOW_DAYS or pub > today + dt.timedelta(days=2):
+        return None, f"update notice ({kind}) published {dates.fmt(pub)} ({pub_how}): outside the window"
+    new_last = None
+    if kind == "Date Extension" and text:
+        new_last, _ = dates.last_date(text)
+    elif kind in ("Admit Card", "Interview List", "Exam Date", "Document Verification"):
+        # the exam / interview date, when the title or its table row gives one
+        fut = [d for _, d in dates.find_dates(c.title + " " + c.ctx) if d >= pub and d != pub]
+        new_last = min(fut) if fut else None
+    title = extract.clean_title(c.title) or c.title
+    row = {
+        "Organisation": c.org,
+        "Post / Vacancy": docs.clean(title)[:150],
+        "Advt No": extract.advt_no(c.title + " " + c.ctx, text) or "",
+        "Published": dates.fmt(pub),
+        "Last date": dates.fmt(new_last) if new_last else "",
+        "Type": "Update",
+        "Total vacancies": "",
+        "Eligibility": "",
+        "Age limit": "",
+        "Status": f"Update: {kind}",
+        "Confidence": "",
+        "Row type": "Update",
+        "Update type": kind,
+        "Parent link": c.known.get("parent_link") or "",
+        "Link": info.get("final") or c.url,
+        "Verified": "Official site" if same_org(c.url, c.site) else "Linked from official site",
+        "_why": f"update:{kind}; published:{pub_how}",
+        "_last": new_last, "_pub": pub,
+    }
+    return row, f"kept as update ({kind}, {dates.fmt(pub)})"
