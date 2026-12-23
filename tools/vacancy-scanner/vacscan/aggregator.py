@@ -211,11 +211,24 @@ def official_links(article_url):
     return main, site, extra
 
 
-def is_official(url, site):
+GENERIC_HOST = re.compile(r"drive\.google|docs\.google|dropbox|wetransfer|onedrive|sharepoint|blogspot|wordpress\.com|"
+                          r"^\d+\.\d+\.\d+\.\d+$|^d[0-9a-z]{10,}\.cloudfront|usercontent", re.I)
+
+
+def is_official(url, site, org=""):
+    """Official = government TLD, the org's own website, or the org's own .com/.org/.edu domain (PSUs, institutes,
+    universities). File-sharing hosts and bare IPs never; a cloud bucket only if it is named after the organisation."""
     h = _host(url)
     if site and (h.endswith(_host(site)) or _host(site).endswith(h)):
         return True
-    return bool(OFFICIAL_TLD.search(h)) and not NOT_OFFICIAL.search(h)
+    if NOT_OFFICIAL.search(h) or GENERIC_HOST.search(h):
+        return False
+    if OFFICIAL_TLD.search(h):
+        return True
+    if "s3." in h or "amazonaws" in h:
+        o = re.sub(r"[^a-z]", "", (org or "").lower())
+        return len(o) >= 3 and o[:4] in h.split(".")[0].replace("-", "")
+    return bool(re.search(r"\.(?:com|org|edu|net|co|ac|res)(?:\.[a-z]{2})?$|^xn--", h, re.I))
 
 
 def candidates(rows, log, limit_seconds=2400):
@@ -237,7 +250,7 @@ def candidates(rows, log, limit_seconds=2400):
         if not main:
             log.append(f"    - {title[:90]} -> no official notification link in the job-alert article")
             continue
-        if not is_official(main, site):
+        if not is_official(main, site, r.get("board")):
             why = "copy hosted on the job-alert site, official link not given" if NOT_OFFICIAL.search(_host(main)) \
                 else "notification link is not on an official site"
             log.append(f"    - {title[:90]} -> {why} ({_host(main)})")

@@ -217,7 +217,7 @@ def process_uncached(c, max_ocr=None):
         if not ok and c.group == "other":
             # the job-alert site already says it is a recruitment; only reject if the official text disagrees
             n_ad, n_not = [int(x) for x in re.findall(r"\d+", note)[:2]]
-            ok = n_ad >= 2 and n_not * 2 <= n_ad
+            ok = (n_ad >= 2 and n_not * 2 <= n_ad) or (n_ad >= 1 and n_not == 0)
         if not ok and verdict != "extension":
             return None, f"document is not an advertisement ({note})"
     elif not readable and not c.trusted_listing:
