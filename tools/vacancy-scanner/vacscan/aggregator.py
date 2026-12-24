@@ -18,7 +18,7 @@ from .discover import Candidate
 LATEST = "https://www.freejobalert.com/latest-notifications/"
 OFFICIAL_TLD = re.compile(r"\.(?:gov\.in|nic\.in|ac\.in|res\.in|edu\.in|org\.in|bank\.in|gov|mil\.in|co\.in|in)$", re.I)
 NOT_OFFICIAL = re.compile(r"freejobalert|govtjobsalert|linkingsky|t\.me|telegram|whatsapp|facebook|twitter|instagram|youtube|google\.com/search|"
-                          r"play\.google|apple\.com|bit\.ly|sarkari|jobalert|careerpower|testbook|adda247", re.I)
+                          r"play\.google|apple\.com|bit\.ly|sarkari|jobalert|careerpower|testbook|adda247|rojgarresult|rojgarpulse|rojgarlive|naukri", re.I)
 SKIP_TITLE = re.compile(r"admit\s*card|answer\s*key|result|syllabus|exam\s*date|counsell?ing|admission|"
                         r"cut\s*off|merit\s*list|mock\s*test|date\s*sheet", re.I)
 
@@ -218,8 +218,8 @@ GENERIC_HOST = re.compile(r"drive\.google|docs\.google|dropbox|wetransfer|onedri
 def is_official(url, site, org=""):
     """Official = government TLD, the org's own website, or the org's own .com/.org/.edu domain (PSUs, institutes,
     universities). File-sharing hosts and bare IPs never; a cloud bucket only if it is named after the organisation."""
-    h = _host(url)
-    if site and (h.endswith(_host(site)) or _host(site).endswith(h)):
+    h, hs = _host(url), _host(site) if site else ""
+    if hs and h and (h.endswith(hs) or hs.endswith(h)):
         return True
     if NOT_OFFICIAL.search(h) or GENERIC_HOST.search(h):
         return False
